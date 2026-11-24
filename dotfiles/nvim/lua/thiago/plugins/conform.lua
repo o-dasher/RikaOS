@@ -46,6 +46,9 @@ return {
 				cs = { "csharpier" },
 				sh = { "shfmt" },
 				bash = { "shfmt" },
+				tex = { "tex-fmt" },
+				plaintex = { "tex-fmt" },
+				bib = { "tex-fmt" },
 				typst = { "typstyle" },
 			},
 		})
