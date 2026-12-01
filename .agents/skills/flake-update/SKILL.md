@@ -138,11 +138,18 @@ Categorize the failure into one of the following archetypes:
   2. Prevent glibc forward-incompatibility: never let a driver in `/run/opengl-driver` depend on a newer glibc than the host binaries dlopening it.
   3. Ensure buffer modifier negotiation and Wayland protocol versions match across compositor and driver components.
 
+#### Archetype D: Insecure or Broken Packages
+*Symptom*: `Package ... is marked as insecure, refusing to evaluate.` or `Package ... is marked as broken`.
+- **Action**:
+  1. Fix any problem found so that every target in the verification matrix evaluates and builds cleanly.
+  2. For insecure packages, check if an updated/non-insecure alternative exists; if not, temporarily permit the specific package via `nixpkgs.config.permittedInsecurePackages` (or `permittedInsecurePackages` in the relevant host/home config).
+  3. Always leave a `TODO` comment above the temporary fix so it is revisited and removed on future runs.
+
 #### Workaround Annotation Rule
-Whenever introducing a workaround, package override, or problem handler (e.g. `problems.handlers.<pkg>.broken = "ignore"`) to bypass an upstream breakage:
-- **Always add a comment** above the workaround explicitly stating the upstream cause and prompting its removal on future runs using `WORKAROUND:` in all caps:
+Whenever introducing a workaround, package override, insecure-package exception, or problem handler (e.g. `problems.handlers.<pkg>.broken = "ignore"` or `permittedInsecurePackages`) to bypass an upstream breakage:
+- **Always add a `TODO` (and/or `WORKAROUND`) comment** above the temporary fix explicitly stating the upstream cause and prompting its removal on future runs:
   ```nix
-  # WORKAROUND: <reason/issue URL> - revisit and remove on next flake-update.
+  # TODO: <reason/issue URL> - revisit and remove on next flake-update.
   ```
 
 ---

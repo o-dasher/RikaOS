@@ -14,6 +14,7 @@ in
     home.packages = with pkgs; [
       nemo-with-extensions
       nemo-fileroller # Archive integration
+      file-roller # Archive manager backend for nemo-fileroller
       ffmpegthumbnailer # Video thumbnails
     ];
 
