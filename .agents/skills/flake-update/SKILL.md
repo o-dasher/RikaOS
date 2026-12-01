@@ -141,7 +141,7 @@ Categorize the failure into one of the following archetypes:
 #### Archetype D: Insecure or Broken Packages
 *Symptom*: `Package ... is marked as insecure, refusing to evaluate.` or `Package ... is marked as broken`.
 - **Action**:
-  1. Fix any problem found so that every target in the verification matrix evaluates and builds cleanly.
+  1. Fix any problem found (build errors, evaluation errors, and upstream deprecation or removal warnings such as removed plugins/options) so that every target in the verification matrix evaluates and builds cleanly without warnings.
   2. For insecure packages, check if an updated/non-insecure alternative exists; if not, temporarily permit the specific package via `nixpkgs.config.permittedInsecurePackages` (or `permittedInsecurePackages` in the relevant host/home config).
   3. Always leave a `TODO` comment above the temporary fix so it is revisited and removed on future runs.
 
