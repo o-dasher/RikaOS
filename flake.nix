@@ -118,7 +118,14 @@
                 ;
             })
           ];
-          config.allowUnfree = true;
+          config = {
+            allowUnfree = true;
+            # TODO: https://github.com/NixOS/nixpkgs/issues/590447 - revisit and remove on next flake-update.
+            permittedInsecurePackages = [
+              "rider-2026.2.4"
+              "clion-2026.2.4.1"
+            ];
+          };
         }
       );
 
