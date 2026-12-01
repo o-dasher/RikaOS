@@ -23,7 +23,6 @@ in
       };
       config.plugins = {
         fakeNitro.enable = true;
-        youtubeAdblock.enable = true;
         webScreenShareFixes.enable = true;
       };
     };
