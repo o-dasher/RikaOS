@@ -20,13 +20,6 @@
       modCfg = config.features.gaming;
     in
     lib.mkIf modCfg.enable {
-      environment.systemPackages = [
-        (pkgs.epic-games-launcher.override {
-          # sdl2-compat (used by GE-Proton's winebus.sys) dlopens libSDL3.so.0 from the FHS library path.
-          extraLibraries = p: [ p.sdl3 ];
-        })
-      ];
-
       boot = {
         kernelModules = [ "ntsync" ];
         zswap.enable = true;
