@@ -43,6 +43,7 @@
       };
     };
     boot = {
+      eac.enable = true;
       kernel.enable = true;
       hibernation.enable = true;
       limine.secure = {

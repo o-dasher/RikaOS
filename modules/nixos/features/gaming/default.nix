@@ -23,6 +23,8 @@
       modCfg = config.features.gaming;
     in
     lib.mkIf modCfg.enable {
+      environment.systemPackages = [ pkgs.epic-games-launcher ];
+
       boot = {
         kernelModules = [ "ntsync" ];
         zswap.enable = true;

@@ -254,6 +254,33 @@
         "type": "github"
       }
     },
+    "nix-cachyos-eac": {
+      "inputs": {
+        "flake-compat": [
+          "git-hooks",
+          "flake-compat"
+        ],
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796250121,
+        "narHash": "sha256-kIhN/2EgSdxR8uCWSTyFhsjLWP9hOPj7r2vgzLL0/wc=",
+        "owner": "Yuna404",
+        "repo": "nix-cachyos-eac-native",
+        "rev": "19dcff0363460e172c01dacd2a86257b21a6ed06",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Yuna404",
+        "repo": "nix-cachyos-eac-native",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -408,6 +435,7 @@
         "home-manager": "home-manager",
         "melba": "melba",
         "mnw": "mnw",
+        "nix-cachyos-eac": "nix-cachyos-eac",
         "nix-gaming": "nix-gaming",
         "nixcord": "nixcord",
         "nixpkgs": "nixpkgs",

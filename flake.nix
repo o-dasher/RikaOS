@@ -49,6 +49,14 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-cachyos-eac = {
+      url = "github:Yuna404/nix-cachyos-eac-native";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+        flake-compat.follows = "git-hooks/flake-compat";
+      };
+    };
   };
 
   outputs =
@@ -57,6 +65,7 @@
       home-manager,
       agenix,
       flake-parts,
+      nix-cachyos-eac,
       nixcord,
       stylix,
       ...
@@ -108,6 +117,7 @@
         import nixpkgs {
           inherit system;
           overlays = [
+            nix-cachyos-eac.overlays.default
             (_final: prev: {
               # Lix
               inherit (lixSet prev)

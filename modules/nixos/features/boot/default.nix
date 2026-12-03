@@ -9,6 +9,7 @@ let
 in
 {
   imports = [
+    ./eac.nix
     ./limine.nix
     ./hibernation.nix
   ];
