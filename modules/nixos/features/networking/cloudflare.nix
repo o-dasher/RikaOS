@@ -1,7 +1,6 @@
 {
   lib,
   config,
-  pkgs,
   ...
 }:
 let
@@ -17,10 +16,7 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
-        services.cloudflare-warp = {
-          enable = cf.warp.enable;
-          package = pkgs.cloudflare-warp.override { headless = true; };
-        };
+        services.cloudflare-warp.enable = cf.warp.enable;
       }
       (lib.mkIf cf.dns.enable {
         services = {
