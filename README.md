@@ -15,7 +15,7 @@ Personal NixOS and Home Manager configurations for my desktop and laptop, manage
 
 | Host | Type | Users | Notes |
 |---|---|---|---|
-| `hinamizawa` | Desktop | `rika`, `satoko` | AMD GPU, Limine Secure Boot + LUKS, Btrfs, Steam. |
+| `hinamizawa` | Desktop | `rika`, `satoko` | AMD GPU, Limine Secure Boot + LUKS/TPM2, Btrfs, Steam, Epic Games Launcher, CachyOS EAC (`Fortnite`). |
 | `gensokyo` | Laptop | `thiago` | Power management via TLP, Tailscale, automounted `/mnt/data`, Umbriel. |
 
 ## Usage & Testing
@@ -44,13 +44,36 @@ nix build .#homeConfigurations."username@hostname".activationPackage
 ```
 *Available user configurations: `rika@hinamizawa`, `satoko@hinamizawa`, `thiago@gensokyo`.*
 
+### Easy Anti-Cheat (Fortnite) Setup on a New Machine
+
+Hosts with `features.boot.eac.enable = true` (such as `hinamizawa`) use [`nix-cachyos-eac-native`](https://github.com/Yuna404/nix-cachyos-eac-native) to boot CachyOS's pre-signed `linux-cachyos-eac` kernel and `systemd-boot` alongside Limine.
+
+**Prerequisites in UEFI:** Secure Boot enabled (with your existing `sbctl` + Microsoft keys), TPM 2.0 (AMD fTPM / Intel PTT), and IOMMU (AMD-Vi / Intel VT-d).
+
+1. **Enroll the CachyOS EAC CA into UEFI `db` before the first switch** (`cachyos-eac-deploy` checks `db` during `nixos-rebuild switch`; have your LUKS passphrase / Windows BitLocker recovery key ready since updating `db` changes TPM PCR 7):
+   ```bash
+   sudo nix run github:Yuna404/nix-cachyos-eac-native#cachyos-eac-enroll-db -- --execute
+   ```
+2. **Switch the system** (runs Limine and deploys the EAC BootSpec automatically):
+   ```bash
+   sudo nixos-rebuild switch --flake .#hinamizawa
+   ```
+3. **Register the `CachyOS EAC` UEFI boot entry and `loader.conf` once:**
+   ```bash
+   sudo cachyos-eac-install
+   ```
+4. **Boot into EAC and verify:**
+   - Pick **Fortnite (CachyOS EAC)** in Limine (uses `efi_boot_entry` for a clean TPM PCR 7 warm reboot) or run `sudo cachyos-eac-boot-once`.
+   - Inside the EAC kernel, run `sudo cachyos-eac-verify`, then launch `epic-games-launcher`.
+   - *When currently booted into EAC, use `nixos-rebuild boot` instead of `switch`.*
+
 ## Development & Tooling
 
-- **Dev Shell**: Enter an environment with language servers and formatters:
+- **Dev Shell**: Enter an environment with language servers, formatters, linters, and pre-commit hooks:
   ```bash
   nix develop
   ```
-  *Includes `nixfmt`, `nixfmt-tree`, `stylua`, `lua-language-server`, `nixd`, `nil`, and `statix`.*
+  *Includes `nixfmt`, `stylua`, `biome`, `deadnix`, `statix`, `marksman`, `nixd`, `lua-language-server`, and `vscode-json-languageserver`.*
 
 - **Evaluation check**:
   ```bash
