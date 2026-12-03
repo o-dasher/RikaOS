@@ -62,6 +62,7 @@ Hosts with `features.boot.eac.enable = true` (such as `hinamizawa`) use [`nix-ca
    ```bash
    sudo cachyos-eac-install
    ```
+   *(Optional, for the Limine menu entry: `cachyos-eac-install` uses `--create-only`, and Limine's `efi_boot_entry` only searches `BootOrder`. Append the `CachyOS EAC` boot number to the end of `BootOrder` with `sudo nix run nixpkgs#efibootmgr -- -o <current-order>,<eac-id>`, or add it in UEFI settings.)*
 4. **Boot into EAC and verify:**
    - Pick **Fortnite (CachyOS EAC)** in Limine (uses `efi_boot_entry` for a clean TPM PCR 7 warm reboot) or run `sudo cachyos-eac-boot-once`.
    - Inside the EAC kernel, run `sudo cachyos-eac-verify`, then launch `epic-games-launcher`.
