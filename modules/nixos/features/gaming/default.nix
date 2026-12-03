@@ -9,9 +9,6 @@
     steam.enable = lib.mkEnableOption "Steam." // {
       default = true;
     };
-    controllers.enable = lib.mkEnableOption "Xbox controller support." // {
-      default = true;
-    };
     suppressNotifications.enable = lib.mkEnableOption "Notification suppression during gaming." // {
       default = true;
     };
@@ -97,9 +94,6 @@
             gamescope-wsi
           ];
         };
-      }
-      // lib.optionalAttrs modCfg.controllers.enable {
-        xpadneo.enable = true;
       };
 
       services.ananicy = {

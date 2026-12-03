@@ -32,9 +32,6 @@ in
         entry: CachyOS EAC
     '';
 
-    specialisation.eac.configuration = {
-      hardware.xpadneo.enable = lib.mkForce false;
-      programs.obs-studio.enableVirtualCamera = lib.mkForce false;
-    };
+    specialisation.eac.configuration.programs.obs-studio.enableVirtualCamera = lib.mkForce false;
   };
 }
