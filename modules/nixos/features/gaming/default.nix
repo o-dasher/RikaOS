@@ -20,14 +20,7 @@
       modCfg = config.features.gaming;
     in
     lib.mkIf modCfg.enable {
-      environment.systemPackages = [
-        (pkgs.epic-games-launcher.override {
-          extraEnv = {
-            PROTON_ENABLE_WAYLAND = "1";
-            PROTON_ENABLE_HIDRAW = "1";
-          };
-        })
-      ];
+      environment.systemPackages = [ pkgs.epic-games-launcher ];
 
       boot = {
         kernelModules = [ "ntsync" ];
