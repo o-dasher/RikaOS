@@ -4,6 +4,7 @@
     ./discord.nix
     ./element.nix
     ./email.nix
+    ./fluxer.nix
     ./signal.nix
     ./zapfast.nix
   ];
