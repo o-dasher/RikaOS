@@ -33,5 +33,16 @@ in
     '';
 
     specialisation.eac.configuration.programs.obs-studio.enableVirtualCamera = lib.mkForce false;
+
+    system.activationScripts.cachyosEacDirectBoot.text = ''
+      loader_conf="/boot/loader/loader.conf"
+      if [ -f "$loader_conf" ]; then
+        if grep -q '^timeout ' "$loader_conf"; then
+          sed -i 's/^timeout .*/timeout 0/' "$loader_conf"
+        else
+          echo 'timeout 0' >> "$loader_conf"
+        fi
+      fi
+    '';
   };
 }
