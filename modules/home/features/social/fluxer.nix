@@ -13,5 +13,9 @@ in
 
   config = lib.mkIf (modCfg.enable && cfg.enable) {
     home.packages = [ pkgs.fluxer-bin ];
+
+    xdg.autostart.entries = [
+      (config.rika.utils.mkAutostartApp { pkg = pkgs.fluxer-bin; })
+    ];
   };
 }

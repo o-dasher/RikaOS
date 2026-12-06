@@ -106,6 +106,16 @@ in
               default_scrolling_column_order = 3
             ''
           ]
+          ++ lib.optionals config.features.social.fluxer.enable [
+            ''
+              [[window_rule]]
+              match.app_id = "^(app\\.fluxer\\.FluxerDesktop)$"
+              default_workspace = "3"
+              default_focused = false
+              default_maximize = true
+              default_scrolling_column_order = 4
+            ''
+          ]
           ++ lib.optionals config.features.desktop.laptop.enable [
             ''
               [output.eDP-1]
