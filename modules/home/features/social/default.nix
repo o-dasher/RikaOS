@@ -2,6 +2,7 @@
 {
   imports = [
     ./discord.nix
+    ./element.nix
     ./email.nix
     ./signal.nix
     ./zapfast.nix

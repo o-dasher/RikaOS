@@ -14,6 +14,7 @@ in
       enable = true;
       email.enable = true;
       discord.enable = true;
+      element.enable = true;
       signal.enable = true;
       zapfast.enable = true;
     };
