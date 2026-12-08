@@ -9,26 +9,20 @@ let
   cfg = config.features.editors.neovim;
 in
 {
-  options.features.editors.neovim = {
-    enable = lib.mkEnableOption "Neovim.";
-    neovide.enable = lib.mkEnableOption "Neovide.";
-  };
+  options.features.editors.neovim.enable = lib.mkEnableOption "Neovim.";
 
-  config = lib.mkIf cfg.enable (
-    lib.mkMerge [
-      (lib.mkIf cfg.neovide.enable {
-        programs.neovide.enable = true;
-        home.packages = [ pkgs.source-code-pro ];
+  config = lib.mkIf cfg.enable {
+    programs = {
+      lazygit.enable = true;
+      neovide.enable = true;
+    };
+
+    home.packages = [
+      pkgs.source-code-pro
+      (import ../../../../packages/neovim.nix {
+        inherit (inputs) mnw;
+        inherit pkgs;
       })
-      {
-        programs.lazygit.enable = true;
-        home.packages = [
-          (import ../../../../packages/neovim.nix {
-            inherit (inputs) mnw;
-            inherit pkgs;
-          })
-        ];
-      }
-    ]
-  );
+    ];
+  };
 }

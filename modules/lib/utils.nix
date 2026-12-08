@@ -34,18 +34,15 @@
       {
         pkg,
         args ? "",
-        delay ? 0,
-        command ? "${lib.getExe pkg}${lib.optionalString (args != "") " ${args}"}",
       }:
       let
-        delayArg = lib.optionalString (
-          delay > 0
-        ) "-p \"ExecStartPre=${lib.getExe' pkgs.coreutils "sleep"} ${toString delay}\" ";
         pkgName = lib.getName pkg;
         desktopItem = pkgs.makeDesktopItem {
           name = pkgName;
           desktopName = pkgName;
-          exec = "${lib.getExe pkgs.app2unit} ${delayArg}-- ${command}";
+          exec = "${lib.getExe pkgs.app2unit} -- ${lib.getExe pkg}${
+            lib.optionalString (args != "") " ${args}"
+          }";
           terminal = false;
           type = "Application";
           noDisplay = true;

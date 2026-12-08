@@ -1,29 +1,16 @@
 {
-  lib,
-  config,
-  ...
-}:
-let
-  cfg = config.features.core.xdg;
-in
-{
-  options.features.core.xdg = {
-    enable = lib.mkEnableOption "XDG user directories.";
-    portal.enable = lib.mkEnableOption "XDG desktop portal integration.";
-  };
+  programs.home-manager.enable = true;
 
-  config = lib.mkIf cfg.enable {
-    xdg = {
+  xdg = {
+    enable = true;
+    mime.enable = true;
+    autostart = {
       enable = true;
-      autostart = {
-        enable = true;
-        readOnly = true;
-      };
-      mime.enable = true;
-      portal = lib.mkIf cfg.portal.enable {
-        enable = true;
-        xdgOpenUsePortal = true;
-      };
+      readOnly = true;
+    };
+    portal = {
+      enable = true;
+      xdgOpenUsePortal = true;
     };
   };
 }

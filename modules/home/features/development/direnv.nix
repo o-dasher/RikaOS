@@ -3,12 +3,7 @@ let
   cfg = config.features.development.direnv;
 in
 {
-  options.features.development.direnv = {
-    enable = lib.mkEnableOption "Direnv.";
-    autoPrune = lib.mkEnableOption "Automatic direnv pruning." // {
-      default = true;
-    };
-  };
+  options.features.development.direnv.enable = lib.mkEnableOption "Direnv.";
 
   config = lib.mkIf cfg.enable {
     programs.direnv = {
@@ -16,21 +11,23 @@ in
       nix-direnv.enable = true;
     };
 
-    systemd.user.services.direnv-prune = lib.mkIf cfg.autoPrune {
-      Unit.Description = "Prune dead direnv environments";
-      Service = {
-        Type = "oneshot";
-        ExecStart = "${lib.getExe config.programs.direnv.package} prune";
+    systemd.user = {
+      services.direnv-prune = {
+        Unit.Description = "Prune dead direnv environments";
+        Service = {
+          Type = "oneshot";
+          ExecStart = "${lib.getExe config.programs.direnv.package} prune";
+        };
       };
-    };
 
-    systemd.user.timers.direnv-prune = lib.mkIf cfg.autoPrune {
-      Unit.Description = "Scheduled cleanup of dead direnv environments";
-      Timer = {
-        OnCalendar = "weekly";
-        Persistent = true;
+      timers.direnv-prune = {
+        Unit.Description = "Scheduled cleanup of dead direnv environments";
+        Timer = {
+          OnCalendar = "weekly";
+          Persistent = true;
+        };
+        Install.WantedBy = [ "timers.target" ];
       };
-      Install.WantedBy = [ "timers.target" ];
     };
   };
 }

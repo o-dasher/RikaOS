@@ -57,7 +57,7 @@ in
         '';
 
         "umbriel/rules.toml".text = lib.concatStringsSep "\n" (
-          lib.optionals (config.profiles.browser.enable && config.profiles.browser.brave.enable) [
+          lib.optionals config.profiles.browser.enable [
             ''
               [[window_rule]]
               match.app_id = "^(brave-origin)$"
@@ -66,7 +66,7 @@ in
               default_maximize = true
             ''
           ]
-          ++ lib.optionals config.features.social.signal.enable [
+          ++ lib.optionals config.profiles.social.enable [
             ''
               [[window_rule]]
               match.app_id = "^(signal)$"
@@ -91,7 +91,7 @@ in
               default_scrolling_column_order = 2
             ''
           ]
-          ++ lib.optionals config.features.social.zapfast.enable [
+          ++ lib.optionals config.profiles.social.enable [
             ''
               [[window_rule]]
               match.app_id = "^(zapfast)$"
@@ -101,7 +101,7 @@ in
               default_scrolling_column_order = 3
             ''
           ]
-          ++ lib.optionals config.features.social.fluxer.enable [
+          ++ lib.optionals config.profiles.social.enable [
             ''
               [[window_rule]]
               match.app_id = "^(app\\.fluxer\\.FluxerDesktop)$"

@@ -5,11 +5,7 @@
 }:
 {
   stylix.image = ../../../../assets/Wallpapers/luckystar.png;
-
-  programs = {
-    home-manager.enable = true;
-    imv.enable = true;
-  };
+  programs.imv.enable = true;
 
   home = {
     sessionVariables.OSU_SDL3 = 1;
@@ -31,34 +27,31 @@
   };
 
   profiles = {
-    utilities.enable = true;
+    browser.enable = true;
+    development.enable = true;
     gaming.enable = true;
     multimedia.enable = true;
     social.enable = true;
-    browser.enable = true;
     study.enable = true;
-    development = {
-      enable = true;
-      jetbrains.enable = true;
-      zed.enable = true;
-    };
+    utilities.enable = true;
   };
 
   features = {
-    editors.jetbrains = {
-      android-studio.enable = true;
-      rider.enable = true;
-      clion.enable = true;
+    desktop.umbriel.enable = true;
+    gaming.minecraft.enable = true;
+    editors = {
+      zed.enable = true;
+      jetbrains = {
+        enable = true;
+        android-studio.enable = true;
+        datagrip.enable = true;
+        rider.enable = true;
+        clion.enable = true;
+      };
     };
     utilities = {
       nemo.enable = true;
       trash.enable = true;
     };
-    desktop.umbriel.enable = true;
-    core.xdg = {
-      enable = true;
-      portal.enable = true;
-    };
-    gaming.minecraft.enable = true;
   };
 }

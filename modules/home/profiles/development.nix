@@ -8,20 +8,35 @@ let
   cfg = config.profiles.development;
 in
 {
-  options.profiles.development = {
-    enable = lib.mkEnableOption "Development profile.";
-    jetbrains.enable = lib.mkEnableOption "JetBrains IDEs.";
-    zed.enable = lib.mkEnableOption "Zed editor.";
-  };
+  options.profiles.development.enable = lib.mkEnableOption "Development profile.";
 
   config = lib.mkIf cfg.enable {
     services.gnome-keyring.enable = true;
-    home.packages = with pkgs; [ wget ];
+
+    home = {
+      packages = with pkgs; [ wget ];
+      sessionVariablesExtra = lib.mkIf config.rika.utils.hasSecrets ''
+        if [ -r "/run/agenix/gemini-api-key" ]; then
+          export GEMINI_API_KEY=$(cat "/run/agenix/gemini-api-key")
+        fi
+      '';
+    };
 
     programs = {
+      fastfetch.enable = true;
       jq.enable = true;
       grep.enable = true;
       ripgrep.enable = true;
+      hyfetch = {
+        enable = true;
+        settings = {
+          preset = "bisexual";
+          mode = "rgb";
+          color_align.mode = "horizontal";
+          backend = "fastfetch";
+          pride_month_disable = false;
+        };
+      };
       starship = {
         enable = true;
         settings.gcloud.disabled = true;
@@ -36,30 +51,13 @@ in
     };
 
     features = {
-      terminal.ghostty.enable = true;
       ai.enable = true;
-
-      editors = {
-        zed.enable = cfg.zed.enable;
-        neovim = {
-          enable = true;
-          neovide.enable = true;
-        };
-        jetbrains = lib.mkIf cfg.jetbrains.enable {
-          enable = true;
-          datagrip.enable = true;
-        };
-      };
-
+      cli.fish.enable = true;
+      editors.neovim.enable = true;
+      terminal.ghostty.enable = true;
       development = {
         direnv.enable = true;
-        secrets.enable = true;
         git.enable = true;
-      };
-
-      cli = {
-        hyfetch.enable = true;
-        fish.enable = true;
       };
     };
   };

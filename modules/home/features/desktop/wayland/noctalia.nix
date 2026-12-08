@@ -7,7 +7,6 @@
   ...
 }:
 let
-  cfg = config.features.desktop.wayland.noctalia;
   hasAmdgpu = osConfig != null && osConfig.features.hardware.amdgpu.enable;
   isLaptop = config.features.desktop.laptop.enable;
   inherit (config.rika.utils) idleTimers;
@@ -37,11 +36,7 @@ in
     "${inputs.home-manager}/modules/programs/noctalia"
   ];
 
-  options.features.desktop.wayland.noctalia.enable = (lib.mkEnableOption "Noctalia shell.") // {
-    default = true;
-  };
-
-  config = lib.mkIf (config.features.desktop.wayland.enable && cfg.enable) {
+  config = lib.mkIf config.features.desktop.wayland.enable {
     home.packages = with pkgs; [
       brightnessctl
       cliphist
