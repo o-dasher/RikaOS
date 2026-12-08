@@ -8,7 +8,7 @@ Personal NixOS and Home Manager configurations for my desktop and laptop, manage
 - **Nix implementation**: Evaluated using [Lix](https://lix.systems).
 - **Desktop**: [Umbriel](https://noctalia.dev) configured with TOML (`dotfiles/umbriel/config.toml`).
 - **Terminal & Shell**: [Ghostty](https://ghostty.org/) with [Fish](https://fishshell.com/) and [Starship](https://starship.rs/).
-- **Editor**: Neovim managed via [`mnw`](https://github.com/Gerg-L/mnw) with Lua config in `dotfiles/nvim/` (and a dev subflake in `flakes/neovim`).
+- **Editor**: Neovim managed via [`mnw`](https://github.com/Gerg-L/mnw) with Lua config in `dotfiles/nvim/` (exposed as `.#neovim` and `.#neovim-dev`).
 - **Theming**: System-wide theming handled by [Stylix](https://github.com/nix-community/stylix).
 
 ## Hosts
@@ -79,7 +79,7 @@ Hosts with `features.boot.eac.enable = true` (such as `hinamizawa`) use [`xddxdd
 
 - **Standalone Neovim**:
   ```bash
-  nix run ./flakes/neovim#dev
+  nix run .#neovim-dev
   ```
 
 ## Repository Structure
@@ -92,6 +92,6 @@ Hosts with `features.boot.eac.enable = true` (such as `hinamizawa`) use [`xddxdd
 | `modules/home/` | Reusable Home Manager modules (`features/` and `profiles/`). |
 | `modules/lib/` | Shared utility library (`theme.nix`, `utils.nix`). |
 | `dotfiles/` | Configuration files (Umbriel setup, Neovim, IdeaVim, Zed). |
-| `flakes/neovim/` | Standalone `mnw` Neovim wrapper package and devMode flake. |
+| `packages/` | Custom package definitions (`neovim.nix` with `devMode`). |
 | `assets/` | Wallpapers, OpenRGB profiles, QMK layouts, and ASCII artwork. |
 | `AGENTS.md` | Guide and development instructions for AI agents and contributors. |

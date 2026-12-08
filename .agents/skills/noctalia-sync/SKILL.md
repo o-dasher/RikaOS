@@ -29,12 +29,12 @@ Compare `~/Downloads/noctalia-config.toml` (and `~/.local/state/noctalia/setting
   - Replace float-serialized Stylix desktop opacity (`0.59999999999999998` / `0.60000002384185791`) with `config.stylix.opacity.desktop`.
   - Round 32-bit float serialization artifacts to clean decimals (e.g., `0.95999998226761818` → `0.96`, `0.34999999999999998` → `0.35`).
   - Keep `gpu_usage` and `gpu_temp` widget definitions and capsule group `members` guarded by `lib.optionals hasAmdgpu` / `lib.optionalAttrs hasAmdgpu`.
-  - Keep `battery` widget definitions and capsule group `members` guarded by `lib.optionals cfg.laptop.enable` / `lib.optionalAttrs cfg.laptop.enable`.
-  - Use `monoFont` (`font_family = config.stylix.fonts.monospace.name`) on `sysmon` widgets.
+  - Keep `battery` widget definitions and capsule group `members` guarded by `lib.optionals isLaptop` / `lib.optionalAttrs isLaptop`.
+  - Use `mkSysmon` (`font_family = config.stylix.fonts.monospace.name`) on `sysmon` widgets.
   - Keep `idleTimers` (`idleTimers.lock`, `idleTimers.dpms`, `idleTimers.suspend`) in `idle.behavior`.
 - **Capsule groups (`bar.default.capsule_group`)**:
   - Only include `capsule_group` entries whose `id` is referenced as `"group:<id>"` in `bar.default.{start,center,end}` (drop orphaned groups left behind by GUI edits).
-  - Use the `mkCapsuleGroup` helper for shared group styling (`enabled`, `accordion`, `accordion_direction`, `border`, `fill`, `opacity`, `padding`).
+  - Use `mkCapsuleGroup` for shared group styling and `lib.intersperse "Separator"` for separated member lists.
 - **Omit Stylix-managed and runtime-seeded keys**:
   - Do not copy keys automatically injected by Stylix (`[theme]`, `[wallpaper.default]`, `shell.font_family`, `notification.background_opacity`, `osd.background_opacity`, `dock.background_opacity`).
   - Do not copy disabled monitor-specific runtime seeds such as `[lockscreen_widgets]` when `lockscreen_widgets.enabled = false`.

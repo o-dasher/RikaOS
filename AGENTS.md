@@ -8,7 +8,7 @@ Key components:
 - **Flake-based & Lix**: Fully reproducible builds using Lix (`pkgs.lixPackageSets.git`) as the package set and runtime evaluator across all systems.
 - **Modular Design**: Separated into granular `features` and high-level `profiles` across `modules/nixos` and `modules/home`.
 - **Umbriel Compositor**: Desktop compositor managed via declarative TOML (`dotfiles/umbriel/config.toml`) and dynamic Home Manager rules (`modules/home/features/desktop/umbriel/`).
-- **Neovim via `mnw`**: Declarative Neovim wrapper (`flakes/neovim`) with out-of-store Lua configurations for rapid development and testing.
+- **Neovim via `mnw`**: Declarative Neovim wrapper (`packages/neovim.nix`, exposed as `.#neovim` and `.#neovim-dev`) with out-of-store Lua configurations for rapid development and testing.
 - **Two-tier Repository Model**: The public repository (`/shared/.config/public`) is open-source and self-contained; sensitive Agenix secrets and deployment keys live in the private repository (`/shared/.config/private`).
 
 ---
@@ -128,7 +128,7 @@ Available user targets:
 ├── modules/
 │   ├── nixos/               # NixOS modules
 │   │   ├── features/        # Granular system capabilities (audio, boot, core, filesystem, etc.)
-│   │   └── profiles/        # High-level system roles (core, desktop, secure-server)
+│   │   └── profiles/        # High-level system roles (core, desktop)
 │   ├── home/                # Home Manager modules
 │   │   ├── features/        # Granular user capabilities (cli, desktop, editors, gaming, etc.)
 │   │   └── profiles/        # High-level user profiles (browser, dev, gaming, multimedia, etc.)
@@ -140,8 +140,8 @@ Available user targets:
 │   ├── nvim/                # Declarative Neovim configuration files
 │   ├── zed/                 # Zed keymap configuration
 │   └── ideavim/             # IdeaVim configuration
-├── flakes/
-│   └── neovim/              # Standalone mnw-wrapped Neovim subflake with devMode
+├── packages/
+│   └── neovim.nix           # mnw-wrapped Neovim package with devMode
 ├── assets/                  # Wallpapers, OpenRGB profiles, QMK layouts, Ascii art
 ├── README.md                # Public user-facing documentation
 └── AGENTS.md                # Agent instructions & development workflows
@@ -152,7 +152,8 @@ Available user targets:
 ## Coding Conventions & Key Patterns
 
 - **Umbriel Compositor**: Umbriel is configured using TOML (`dotfiles/umbriel/config.toml`) with optional split includes (`theme.toml`, `rules.toml`) dynamically managed via Home Manager.
-- **Autostart Apps via Attributes**: Always use `rika.utils.mkAutostartApp` with `xdg.autostart.entries` to configure application autostarts within their feature modules rather than creating ad-hoc shell loops or wrapper scripts. If a startup delay is ever strictly required by a service, use the `delay` attribute on `rika.utils.mkAutostartApp { pkg = ...; delay = ...; }` to leverage systemd's `ExecStartPre` natively.
+- **Autostart Apps via Attributes**: Always use `rika.utils.mkAutostartApp` with `xdg.autostart.entries` to configure application autostarts within their feature modules rather than creating ad-hoc shell loops or wrapper scripts.
+- **Auto-Discovered Modules**: `modules/nixos/default.nix` and `modules/home/default.nix` automatically discover all `.nix` files under `features/`, `profiles/`, and `modules/lib/` via `lib.filesystem.listFilesRecursive` — drop a new module file in place without adding manual barrel `default.nix` imports.
 - **Direct XDG Config Links**: Link static dotfiles directly via `xdg.configFile."<target>".source = ...;` rather than wrapper helpers.
 - **Stylix Theming**: Theme palettes are generated and propagated through `modules/lib/theme.nix`.
 - **Flatten Single-Child Attribute Paths**: Avoid introducing nested attribute set blocks when defining only a single child attribute under a namespace. Collapse lone nested attributes into dotted notation (e.g. `services.openssh.enable = true;`). Reserve braced attribute set blocks (`{ ... }`) strictly for scopes containing two or more sibling keys sharing the same prefix.
