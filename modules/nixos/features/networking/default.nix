@@ -8,8 +8,6 @@ let
   cfg = config.features.networking;
 in
 {
-  imports = [ ./cloudflare.nix ];
-
   options.features.networking = {
     enable = lib.mkEnableOption "NetworkManager networking.";
     privacyIPv6.enable = lib.mkEnableOption "IPv6 privacy extensions.";

@@ -23,7 +23,7 @@ in
       {
         programs.lazygit.enable = true;
         home.packages = [
-          (import ../../../../flakes/neovim/package.nix {
+          (import ../../../../packages/neovim.nix {
             inherit (inputs) mnw;
             inherit pkgs;
           })

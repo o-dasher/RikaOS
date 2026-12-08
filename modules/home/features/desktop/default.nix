@@ -4,12 +4,6 @@
   ...
 }:
 {
-  imports = [
-    ./umbriel
-    ./theme
-    ./wayland
-  ];
-
   options.features.desktop.laptop.enable = lib.mkOption {
     type = lib.types.bool;
     default = osConfig != null && osConfig.features.hardware.laptop.enable;

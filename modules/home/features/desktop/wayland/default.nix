@@ -8,10 +8,6 @@ let
   cfg = config.features.desktop.wayland;
 in
 {
-  imports = [
-    ./noctalia.nix
-  ];
-
   options.features.desktop.wayland.enable = lib.mkEnableOption "Wayland session integration.";
 
   config = lib.mkIf cfg.enable {
