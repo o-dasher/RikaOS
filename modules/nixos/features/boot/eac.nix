@@ -57,7 +57,6 @@ in
 
     specialisation.eac.configuration = {
       cachyos-eac.enable = true;
-      features.boot.kernel.enable = lib.mkForce false;
       programs.obs-studio.enableVirtualCamera = lib.mkForce false;
       boot.loader = {
         limine.enable = lib.mkForce false;

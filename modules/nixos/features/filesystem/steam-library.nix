@@ -36,21 +36,14 @@ in
         ]
         ++ map (d: "${path}/steamapps/${d}") steamDirs;
       in
-      builtins.listToAttrs (
-        map (
-          dirPath:
-          lib.nameValuePair dirPath {
-            d = {
-              inherit group;
-              mode = "2775";
-              user = "root";
-            };
-            "a+" = {
-              argument = "g:${group}:rwx,d:g:${group}:rwx";
-            };
-          }
-        ) libraryPaths
-      );
+      lib.genAttrs libraryPaths (_: {
+        d = {
+          inherit group;
+          mode = "2775";
+          user = "root";
+        };
+        "a+".argument = "g:${group}:rwx,d:g:${group}:rwx";
+      });
 
     systemd.user.tmpfiles.rules = [
       "d %h/.steam/shared/steamapps 0755 - - -"

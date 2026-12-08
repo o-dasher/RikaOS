@@ -1,5 +1,4 @@
 {
-  pkgs,
   config,
   ...
 }:
@@ -8,23 +7,12 @@
     ./hardware-configuration.nix
   ];
 
-  time.hardwareClockInLocalTime = true;
-  fonts.enableDefaultPackages = true;
   stylix.image = ../../assets/Wallpapers/cirnosunset.jpg;
-
-  programs = {
-    dconf.enable = true;
-    nix-ld.enable = true;
-  };
+  profiles.desktop.enable = true;
 
   services = {
     tailscale.enable = true;
     tlp.enable = true;
-  };
-
-  profiles.desktop = {
-    enable = true;
-    virtualization.enable = true;
   };
 
   fileSystems."/mnt/data" = {
@@ -38,10 +26,8 @@
     ];
   };
 
-  hardware.bluetooth.enable = true;
-
   features = {
-    boot.kernel.enable = true;
+    virtualization.enable = true;
     hardware.laptop.enable = true;
     networking = {
       enable = true;
@@ -50,14 +36,12 @@
     };
     services = {
       openssh.enable = true;
-      gnome-keyring.enable = true;
       noctalia-greeter.enable = true;
     };
   };
 
   users.users.thiago = {
     isNormalUser = true;
-    shell = pkgs.fish;
     openssh.authorizedKeys.keys =
       let
         inherit (config.features.services.openssh.keys) rika termius_s23;

@@ -1,8 +1,7 @@
+{ pkgs, lib, ... }:
 {
-  pkgs,
-  ...
-}:
-{
+  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
+
   users.defaultUserShell = pkgs.fish;
 
   time.timeZone = "America/Porto_Velho";

@@ -26,20 +26,13 @@ in
       "/shared/.config/private"
     ];
 
-    systemd.tmpfiles.settings.shared-folders = builtins.listToAttrs (
-      map (
-        path:
-        lib.nameValuePair path {
-          d = {
-            mode = "2770";
-            user = "root";
-            group = "users";
-          };
-          "a+" = {
-            argument = "g:users:rwx,d:g:users:rwx";
-          };
-        }
-      ) cfg.folderNames
-    );
+    systemd.tmpfiles.settings.shared-folders = lib.genAttrs cfg.folderNames (_: {
+      d = {
+        mode = "2770";
+        user = "root";
+        group = "users";
+      };
+      "a+".argument = "g:users:rwx,d:g:users:rwx";
+    });
   };
 }

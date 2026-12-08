@@ -1,5 +1,4 @@
 {
-  pkgs,
   config,
   lib,
   ...
@@ -9,42 +8,35 @@
     ./hardware-configuration.nix
   ];
 
-  time.hardwareClockInLocalTime = true;
-  fonts.enableDefaultPackages = true;
   stylix.image = ../../assets/Wallpapers/lain.jpg;
+  profiles.desktop.enable = true;
 
-  profiles.desktop = {
-    enable = true;
-    gaming.enable = true;
-    virtualization.enable = true;
+  nix.settings = {
+    max-jobs = 1;
+    cores = 6;
   };
 
-  hardware.bluetooth.enable = true;
-
-  services.transmission = {
-    openPeerPorts = true;
-    openRPCPort = false;
+  services = {
+    cloudflare-warp.enable = true;
+    transmission = {
+      openPeerPorts = true;
+      openRPCPort = false;
+    };
   };
 
   features = {
+    gaming.enable = true;
+    virtualization.enable = true;
     hardware.amdgpu.enable = true;
-    nix.buildLimits = {
-      enable = true;
-      maxJobs = 1;
-      cores = 6;
-    };
+    nix.buildLimits.enable = true;
     networking = {
       enable = true;
       privacyIPv6.enable = true;
       vpn.enable = true;
-      cloudflare = {
-        warp.enable = true;
-        dns.enable = true;
-      };
+      cloudflare.dns.enable = true;
     };
     boot = {
       eac.enable = true;
-      kernel.enable = true;
       hibernation.enable = true;
       limine.secure = {
         enable = true;
@@ -54,7 +46,6 @@
     services = {
       openssh.enable = true;
       openrgb.enable = true;
-      gnome-keyring.enable = true;
       noctalia-greeter.enable = true;
       transmission.enable = true;
     };
@@ -125,7 +116,6 @@
       {
         rika = {
           isNormalUser = true;
-          shell = pkgs.fish;
           extraGroups = [
             "wheel"
             "adbusers"
@@ -136,15 +126,12 @@
         };
         satoko = {
           isNormalUser = true;
-          shell = pkgs.fish;
           extraGroups = commonGroups;
         };
       };
   };
 
   programs = {
-    dconf.enable = true;
-    nix-ld.enable = true;
     obs-studio = {
       enable = true;
       enableVirtualCamera = true;
