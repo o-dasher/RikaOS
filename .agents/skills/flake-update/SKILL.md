@@ -82,15 +82,16 @@ nix flake check --no-build
 ### Step 2: Execute Flake Update
 1. Update flake inputs using `BypassSandbox: true` (network access required to pull git commits and channel revisions):
    ```bash
-   # Full update:
+   # Full update (root flake + standalone Neovim subflake):
    nix flake update
+   nix flake update --flake ./flakes/neovim
 
    # Or targeted update (e.g. updating specific inputs):
    nix flake update nixpkgs home-manager
    ```
-2. Stage the updated lockfile:
+2. Stage the updated lockfiles:
    ```bash
-   git add flake.lock
+   git add flake.lock flakes/neovim/flake.lock
    ```
 
 ---

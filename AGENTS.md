@@ -8,7 +8,7 @@ Key components:
 - **Flake-based & Lix**: Fully reproducible builds using Lix (`pkgs.lixPackageSets.git`) as the package set and runtime evaluator across all systems.
 - **Modular Design**: Separated into granular `features` and high-level `profiles` across `modules/nixos` and `modules/home`.
 - **Umbriel Compositor**: Desktop compositor managed via declarative TOML (`dotfiles/umbriel/config.toml`) and dynamic Home Manager rules (`modules/home/features/desktop/umbriel/`).
-- **Neovim via `mnw`**: Declarative Neovim wrapper (`packages/neovim.nix`, exposed as `.#neovim` and `.#neovim-dev`) with out-of-store Lua configurations for rapid development and testing.
+- **Neovim via `mnw`**: Declarative Neovim wrapper (`flakes/neovim`) with out-of-store Lua configurations for rapid development and testing.
 - **Two-tier Repository Model**: The public repository (`/shared/.config/public`) is open-source and self-contained; sensitive Agenix secrets and deployment keys live in the private repository (`/shared/.config/private`).
 
 ---
@@ -140,8 +140,8 @@ Available user targets:
 │   ├── nvim/                # Declarative Neovim configuration files
 │   ├── zed/                 # Zed keymap configuration
 │   └── ideavim/             # IdeaVim configuration
-├── packages/
-│   └── neovim.nix           # mnw-wrapped Neovim package with devMode
+├── flakes/
+│   └── neovim/              # Standalone mnw-wrapped Neovim subflake with devMode
 ├── assets/                  # Wallpapers, OpenRGB profiles, QMK layouts, Ascii art
 ├── README.md                # Public user-facing documentation
 └── AGENTS.md                # Agent instructions & development workflows
