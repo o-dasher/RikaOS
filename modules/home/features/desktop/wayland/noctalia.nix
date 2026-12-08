@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   pkgs,
   config,
@@ -32,10 +31,6 @@ let
   };
 in
 {
-  imports = [
-    "${inputs.home-manager}/modules/programs/noctalia"
-  ];
-
   config = lib.mkIf config.features.desktop.wayland.enable {
     home.packages = with pkgs; [
       brightnessctl
@@ -151,44 +146,33 @@ in
           capsule_group = [
             (mkCapsuleGroup {
               id = "g1";
-              members = [
-                "temp"
-                "Separator"
-                "cpu"
-              ]
-              ++ lib.optionals hasAmdgpu [
-                "Separator"
-                "gpu_usage"
-                "Separator"
-                "gpu_temp"
-              ]
-              ++ [
-                "Separator"
-                "ram"
-              ]
-              ++ lib.optionals isLaptop [
-                "Separator"
-                "battery"
-              ];
+              members = lib.intersperse "Separator" (
+                [
+                  "temp"
+                  "cpu"
+                ]
+                ++ lib.optionals hasAmdgpu [
+                  "gpu_usage"
+                  "gpu_temp"
+                ]
+                ++ [ "ram" ]
+                ++ lib.optionals isLaptop [ "battery" ]
+              );
             })
             (mkCapsuleGroup {
               id = "g2";
               widget_spacing = 8;
-              members = [
+              members = lib.intersperse "Separator" [
                 "input_volume"
-                "Separator"
                 "output_volume"
               ];
             })
             (mkCapsuleGroup {
               id = "g3";
-              members = [
+              members = lib.intersperse "Separator" [
                 "caffeine"
-                "Separator"
                 "network"
-                "Separator"
                 "bluetooth"
-                "Separator"
                 "tray"
               ];
             })

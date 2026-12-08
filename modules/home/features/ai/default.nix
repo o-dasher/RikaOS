@@ -7,6 +7,8 @@
 let
   cfg = config.features.ai;
   browserMcp = lib.getExe pkgs.playwright-mcp;
+  stdio = [ "--stdio" ];
+  mkLsp = args: fileExtensions: { inherit args fileExtensions; };
 in
 {
   options.features.ai.enable = lib.mkEnableOption "Personal AI agents, ACP, and MCP integration.";
@@ -26,126 +28,44 @@ in
       github-copilot-cli = {
         enable = true;
         enableMcpIntegration = true;
-        lspServers = {
-          bash-language-server = {
-            command = "bash-language-server";
-            args = [ "start" ];
-            fileExtensions = {
-              ".sh" = "shellscript";
-              ".bash" = "shellscript";
-            };
+        lspServers = lib.mapAttrs (name: spec: { command = name; } // spec) {
+          bash-language-server = mkLsp [ "start" ] {
+            ".sh" = "shellscript";
+            ".bash" = "shellscript";
           };
-          clangd = {
-            command = "clangd";
-            args = [ ];
-            fileExtensions = {
-              ".c" = "c";
-              ".cpp" = "cpp";
-              ".h" = "c";
-              ".hpp" = "cpp";
-            };
+          clangd = mkLsp [ ] {
+            ".c" = "c";
+            ".cpp" = "cpp";
+            ".h" = "c";
+            ".hpp" = "cpp";
           };
-          lua-language-server = {
-            command = "lua-language-server";
-            args = [ ];
-            fileExtensions = {
-              ".lua" = "lua";
-            };
+          lua-language-server = mkLsp [ ] { ".lua" = "lua"; };
+          nixd = mkLsp [ ] { ".nix" = "nix"; };
+          phpactor = mkLsp [ "language-server" ] { ".php" = "php"; };
+          pyright-langserver = mkLsp stdio { ".py" = "python"; };
+          rust-analyzer = mkLsp [ ] { ".rs" = "rust"; };
+          svelteserver = mkLsp stdio { ".svelte" = "svelte"; };
+          tailwindcss-language-server = mkLsp stdio { ".css" = "css"; };
+          typescript-language-server = mkLsp stdio {
+            ".ts" = "typescript";
+            ".tsx" = "typescriptreact";
+            ".js" = "javascript";
+            ".jsx" = "javascriptreact";
           };
-          nixd = {
-            command = "nixd";
-            args = [ ];
-            fileExtensions = {
-              ".nix" = "nix";
-            };
-          };
-          phpactor = {
-            command = "phpactor";
-            args = [ "language-server" ];
-            fileExtensions = {
-              ".php" = "php";
-            };
-          };
-          pyright-langserver = {
-            command = "pyright-langserver";
-            args = [ "--stdio" ];
-            fileExtensions = {
-              ".py" = "python";
-            };
-          };
-          rust-analyzer = {
-            command = "rust-analyzer";
-            args = [ ];
-            fileExtensions = {
-              ".rs" = "rust";
-            };
-          };
-          svelteserver = {
-            command = "svelteserver";
-            args = [ "--stdio" ];
-            fileExtensions = {
-              ".svelte" = "svelte";
-            };
-          };
-          tailwindcss-language-server = {
-            command = "tailwindcss-language-server";
-            args = [ "--stdio" ];
-            fileExtensions = {
-              ".css" = "css";
-            };
-          };
-          typescript-language-server = {
-            command = "typescript-language-server";
-            args = [ "--stdio" ];
-            fileExtensions = {
-              ".ts" = "typescript";
-              ".tsx" = "typescriptreact";
-              ".js" = "javascript";
-              ".jsx" = "javascriptreact";
-            };
-          };
-          vscode-css-language-server = {
+          vscode-css-language-server = mkLsp stdio { ".css" = "css"; } // {
             command = "vscode-css-languageserver";
-            args = [ "--stdio" ];
-            fileExtensions = {
-              ".css" = "css";
-            };
           };
-          vscode-html-language-server = {
+          vscode-html-language-server = mkLsp stdio { ".html" = "html"; } // {
             command = "vscode-html-languageserver";
-            args = [ "--stdio" ];
-            fileExtensions = {
-              ".html" = "html";
-            };
           };
-          vscode-json-language-server = {
+          vscode-json-language-server = mkLsp stdio { ".json" = "json"; } // {
             command = "vscode-json-languageserver";
-            args = [ "--stdio" ];
-            fileExtensions = {
-              ".json" = "json";
-            };
           };
-          texlab = {
-            command = "texlab";
-            args = [ ];
-            fileExtensions = {
-              ".tex" = "latex";
-            };
-          };
-          tinymist = {
-            command = "tinymist";
-            args = [ "lsp" ];
-            fileExtensions = {
-              ".typ" = "typst";
-            };
-          };
-          yaml-language-server = {
-            command = "yaml-language-server";
-            args = [ "--stdio" ];
-            fileExtensions = {
-              ".yaml" = "yaml";
-              ".yml" = "yaml";
-            };
+          texlab = mkLsp [ ] { ".tex" = "latex"; };
+          tinymist = mkLsp [ "lsp" ] { ".typ" = "typst"; };
+          yaml-language-server = mkLsp stdio {
+            ".yaml" = "yaml";
+            ".yml" = "yaml";
           };
         };
       };
