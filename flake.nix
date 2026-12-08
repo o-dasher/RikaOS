@@ -207,14 +207,6 @@
         {
           formatter = pkgs.nixfmt-tree;
 
-          packages = rec {
-            neovim = import ./packages/neovim.nix {
-              inherit (inputs) mnw;
-              inherit pkgs;
-            };
-            neovim-dev = neovim.devMode;
-          };
-
           pre-commit.settings.hooks = {
             # Formatters
             nixfmt.enable = true;

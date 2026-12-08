@@ -19,7 +19,7 @@ in
 
     home.packages = [
       pkgs.source-code-pro
-      (import ../../../../packages/neovim.nix {
+      (import ../../../../flakes/neovim/package.nix {
         inherit (inputs) mnw;
         inherit pkgs;
       })
