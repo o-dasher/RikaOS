@@ -3,6 +3,8 @@
   ...
 }:
 {
+  stylix.image = ../../../../assets/Wallpapers/cirnosunset.jpg;
+
   home.packages = with pkgs; [
     bitwarden-desktop
     pwvucontrol
@@ -28,10 +30,7 @@
       nemo.enable = true;
       trash.enable = true;
     };
-    desktop = {
-      umbriel.enable = true;
-      theme.cirnosunset.enable = true;
-    };
+    desktop.umbriel.enable = true;
     core.xdg = {
       enable = true;
       portal.enable = true;

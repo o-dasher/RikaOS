@@ -154,7 +154,6 @@
           nixcord.homeModules.nixcord
           {
             home = {
-              enableNixpkgsReleaseCheck = false;
               homeDirectory = "/home/${username}";
               inherit username stateVersion;
             };

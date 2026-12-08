@@ -10,6 +10,7 @@
 
   time.hardwareClockInLocalTime = true;
   fonts.enableDefaultPackages = true;
+  stylix.image = ../../assets/Wallpapers/cirnosunset.jpg;
 
   programs = {
     dconf.enable = true;
@@ -40,7 +41,6 @@
   hardware.bluetooth.enable = true;
 
   features = {
-    desktop.theme.cirnosunset.enable = true;
     boot.kernel.enable = true;
     hardware.laptop.enable = true;
     networking = {

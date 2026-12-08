@@ -1,13 +1,10 @@
 {
   lib,
   config,
-  options,
-  themeLib,
   ...
 }:
 let
   cfg = config.features.services.noctalia-greeter;
-  hasStylix = options ? stylix;
   colors = config.lib.stylix.colors;
   inherit (config.rika.utils) idleTimers;
 in
@@ -35,19 +32,17 @@ in
       enable = true;
 
       cursorTheme = {
-        inherit (themeLib.cursor) name package;
+        inherit (config.stylix.cursor) name package;
       };
 
       settings = {
         session.default = "umbriel";
         idle.timeout = idleTimers.dpms;
-        cursor.size = themeLib.cursor.size;
+        cursor.size = config.stylix.cursor.size;
         output.refresh_rate = 999;
         user.default = lib.findFirst (n: config.users.users.${n}.isNormalUser) null (
           builtins.attrNames config.users.users
         );
-      }
-      // lib.optionalAttrs hasStylix {
         appearance = {
           scheme = "Synced";
           theme_mode = config.stylix.polarity;

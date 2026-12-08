@@ -11,6 +11,7 @@
 
   time.hardwareClockInLocalTime = true;
   fonts.enableDefaultPackages = true;
+  stylix.image = ../../assets/Wallpapers/lain.jpg;
 
   profiles.desktop = {
     enable = true;
@@ -26,7 +27,6 @@
   };
 
   features = {
-    desktop.theme.lain.enable = true;
     hardware.amdgpu.enable = true;
     nix.buildLimits = {
       enable = true;

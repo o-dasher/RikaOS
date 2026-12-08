@@ -4,6 +4,8 @@
   ...
 }:
 {
+  stylix.image = ../../../../assets/Wallpapers/luckystar.png;
+
   programs = {
     home-manager.enable = true;
     imv.enable = true;
@@ -52,10 +54,7 @@
       nemo.enable = true;
       trash.enable = true;
     };
-    desktop = {
-      umbriel.enable = true;
-      theme.lucky-star.enable = true;
-    };
+    desktop.umbriel.enable = true;
     core.xdg = {
       enable = true;
       portal.enable = true;

@@ -2,13 +2,10 @@
   pkgs,
   lib,
   config,
-  options,
-  themeLib,
   ...
 }:
 let
   cfg = config.features.desktop.umbriel;
-  hasStylix = options ? stylix;
   colors = config.lib.stylix.colors;
 in
 {
@@ -42,24 +39,22 @@ in
       configFile = {
         "umbriel/config.toml".source = ../../../../../dotfiles/umbriel/config.toml;
 
-        "umbriel/theme.toml" = lib.mkIf (hasStylix && config.features.desktop.theme.enable) {
-          text = ''
-            [colors]
-            background = "#${colors.base00}"
-            accent_primary = "#${colors.base0D}"
-            accent_secondary = "#${colors.base0E}"
-            error = "#${colors.base08}"
-            warning = "#${colors.base0A}"
+        "umbriel/theme.toml".text = ''
+          [colors]
+          background = "#${colors.base00}"
+          accent_primary = "#${colors.base0D}"
+          accent_secondary = "#${colors.base0E}"
+          error = "#${colors.base08}"
+          warning = "#${colors.base0A}"
 
-            [colors.border]
-            focused = "#${colors.base0D}"
-            unfocused = "#${colors.base03}"
+          [colors.border]
+          focused = "#${colors.base0D}"
+          unfocused = "#${colors.base03}"
 
-            [input.cursor]
-            theme = "${themeLib.cursor.name}"
-            size = ${toString themeLib.cursor.size}
-          '';
-        };
+          [input.cursor]
+          theme = "${config.stylix.cursor.name}"
+          size = ${toString config.stylix.cursor.size}
+        '';
 
         "umbriel/rules.toml".text = lib.concatStringsSep "\n" (
           lib.optionals (config.profiles.browser.enable && config.profiles.browser.brave.enable) [
