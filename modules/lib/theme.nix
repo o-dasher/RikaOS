@@ -2,6 +2,7 @@
 {
   stylix = {
     enable = true;
+    autoEnable = false;
     # TODO: Stylix master lags nixpkgs' 27.05 release bump - revisit and remove on next flake-update.
     enableReleaseChecks = false;
     polarity = "dark";
