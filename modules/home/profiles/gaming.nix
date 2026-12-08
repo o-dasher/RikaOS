@@ -28,36 +28,22 @@ in
   options.profiles.gaming.enable = lib.mkEnableOption "Gaming profile.";
 
   config = lib.mkIf cfg.enable {
-    features.gaming.mangohud.enable = true;
+    home.packages = with pkgs; [
+      goverlay-fhs
+      parsec-bin
+      vulkan-tools
+    ];
 
-    home = {
-      packages = with pkgs; [
-        goverlay-fhs
-        heroic
-        parsec-bin
-        vulkan-tools
-      ];
+    xdg.autostart.entries = [
+      (config.rika.utils.mkAutostartApp {
+        pkg = steamPackage;
+        args = "-silent";
+      })
+    ];
 
-      # Heroic owns config.json, so patch the key in place to silence "outdated" notifications.
-      activation.heroicDisableUpdateCheck = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        cfgFile="${config.xdg.configHome}/heroic/config.json"
-        if [ -f "$cfgFile" ]; then
-          tmp=$(mktemp)
-          ${lib.getExe pkgs.jq} '.defaultSettings.checkForUpdatesOnStartup = false' "$cfgFile" > "$tmp" \
-            && run mv "$tmp" "$cfgFile"
-        fi
-      '';
-    };
-
-    xdg = {
-      configFile."heroic/tools/proton/GE-Proton".source = pkgs.proton-ge-bin.steamcompattool;
-      autostart.entries = [
-        (config.rika.utils.mkAutostartApp { pkg = pkgs.heroic; })
-        (config.rika.utils.mkAutostartApp {
-          pkg = steamPackage;
-          args = "-silent";
-        })
-      ];
+    features.gaming = {
+      heroic.enable = lib.mkDefault true;
+      mangohud.enable = lib.mkDefault true;
     };
   };
 }

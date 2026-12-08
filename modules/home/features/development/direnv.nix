@@ -3,7 +3,12 @@ let
   cfg = config.features.development.direnv;
 in
 {
-  options.features.development.direnv.enable = lib.mkEnableOption "Direnv.";
+  options.features.development.direnv = {
+    enable = lib.mkEnableOption "Direnv.";
+    autoPrune = lib.mkEnableOption "Automatic direnv pruning." // {
+      default = true;
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     programs.direnv = {
@@ -11,7 +16,7 @@ in
       nix-direnv.enable = true;
     };
 
-    systemd.user = {
+    systemd.user = lib.mkIf cfg.autoPrune {
       services.direnv-prune = {
         Unit.Description = "Prune dead direnv environments";
         Service = {

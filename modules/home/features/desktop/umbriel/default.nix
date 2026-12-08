@@ -10,7 +10,7 @@ let
 
   socialApps = [
     {
-      enable = config.profiles.social.enable;
+      enable = config.features.social.signal.enable;
       app_id = "^(signal)$";
     }
     {
@@ -18,17 +18,17 @@ let
       app_id = "^(discord)$";
     }
     {
-      enable = config.profiles.social.enable;
+      enable = config.features.social.zapfast.enable;
       app_id = "^(zapfast)$";
     }
     {
-      enable = config.profiles.social.enable;
+      enable = config.features.social.fluxer.enable;
       app_id = "^(app\\.fluxer\\.FluxerDesktop)$";
     }
   ];
 
   windowRules =
-    lib.optionals config.profiles.browser.enable [
+    lib.optionals (config.profiles.browser.enable && config.profiles.browser.brave.enable) [
       {
         match.app_id = "^(brave-origin)$";
         default_workspace = "2";
@@ -90,21 +90,23 @@ in
       configFile = {
         "umbriel/config.toml".source = ../../../../../dotfiles/umbriel/config.toml;
 
-        "umbriel/theme.toml".source = toml.generate "umbriel-theme.toml" {
-          colors = with config.lib.stylix.colors.withHashtag; {
-            background = base00;
-            accent_primary = base0D;
-            accent_secondary = base0E;
-            error = base08;
-            warning = base0A;
-            border = {
-              focused = base0D;
-              unfocused = base03;
+        "umbriel/theme.toml" = lib.mkIf config.features.desktop.theme.enable {
+          source = toml.generate "umbriel-theme.toml" {
+            colors = with config.lib.stylix.colors.withHashtag; {
+              background = base00;
+              accent_primary = base0D;
+              accent_secondary = base0E;
+              error = base08;
+              warning = base0A;
+              border = {
+                focused = base0D;
+                unfocused = base03;
+              };
             };
-          };
-          input.cursor = {
-            theme = config.stylix.cursor.name;
-            inherit (config.stylix.cursor) size;
+            input.cursor = {
+              theme = config.stylix.cursor.name;
+              inherit (config.stylix.cursor) size;
+            };
           };
         };
 

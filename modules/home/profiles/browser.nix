@@ -8,11 +8,19 @@ let
   cfg = config.profiles.browser;
 in
 {
-  options.profiles.browser.enable = lib.mkEnableOption "Browser profile.";
+  options.profiles.browser = {
+    enable = lib.mkEnableOption "Browser profile.";
+    librewolf.enable = lib.mkEnableOption "LibreWolf browser." // {
+      default = true;
+    };
+    brave.enable = lib.mkEnableOption "Brave browser." // {
+      default = true;
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     programs = {
-      librewolf = {
+      librewolf = lib.mkIf cfg.librewolf.enable {
         enable = true;
         settings."privacy.resistFingerprinting.letterboxing" = false;
         policies = {
@@ -41,7 +49,7 @@ in
               };
         };
       };
-      brave = {
+      brave = lib.mkIf cfg.brave.enable {
         enable = true;
         package = pkgs.brave-origin;
         commandLineArgs = [ "--remote-debugging-port=9222" ];
@@ -53,7 +61,7 @@ in
       };
     };
 
-    xdg.autostart.entries = [
+    xdg.autostart.entries = lib.optionals cfg.brave.enable [
       (config.rika.utils.mkAutostartApp { pkg = config.programs.brave.finalPackage; })
     ];
   };
