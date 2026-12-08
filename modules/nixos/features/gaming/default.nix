@@ -8,7 +8,15 @@ let
   cfg = config.features.gaming;
 in
 {
-  options.features.gaming.enable = lib.mkEnableOption "Gaming features.";
+  options.features.gaming = {
+    enable = lib.mkEnableOption "Gaming features.";
+    steam.enable = lib.mkEnableOption "Steam." // {
+      default = true;
+    };
+    suppressNotifications.enable = lib.mkEnableOption "Notification suppression during gaming." // {
+      default = true;
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     boot = {
@@ -37,7 +45,7 @@ in
                 name: dndState: profile:
                 lib.getExe (
                   pkgs.writeShellScriptBin "gamemode-${name}" ''
-                    ${noctalia} msg notification-dnd-set ${dndState} || true
+                    ${lib.optionalString cfg.suppressNotifications.enable "${noctalia} msg notification-dnd-set ${dndState} || true"}
                     ${lib.optionalString config.services.lact.enable "${lact} cli profile set \"${profile}\" || true"}
                   ''
                 );
@@ -53,7 +61,7 @@ in
         capSysNice = false;
         package = pkgs.gamescope.override { enableWsi = true; };
       };
-      steam = {
+      steam = lib.mkIf cfg.steam.enable {
         enable = true;
         remotePlay.openFirewall = true;
         protontricks.enable = true;

@@ -1,7 +1,5 @@
 { pkgs, lib, ... }:
 {
-  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
-
   users.defaultUserShell = pkgs.fish;
 
   time.timeZone = "America/Porto_Velho";
@@ -16,5 +14,8 @@
     };
   };
 
-  features.boot.limine.enable = true;
+  features.boot = {
+    kernel.enable = lib.mkDefault true;
+    limine.enable = lib.mkDefault true;
+  };
 }

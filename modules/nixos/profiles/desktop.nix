@@ -8,12 +8,11 @@ in
   config = lib.mkIf cfg.enable {
     time.hardwareClockInLocalTime = true;
     fonts.enableDefaultPackages = true;
-    security.polkit.enable = true;
+    features.services.gnome-keyring.enable = lib.mkDefault true;
 
     programs = {
       dconf.enable = true;
       nix-ld.enable = true;
-      seahorse.enable = true;
       umbriel.enable = true;
     };
 
@@ -27,7 +26,6 @@ in
     };
 
     services = {
-      gnome.gnome-keyring.enable = true;
       gvfs.enable = true;
       printing.enable = true;
     };

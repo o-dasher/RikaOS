@@ -43,6 +43,8 @@ in
         user.default = lib.findFirst (n: config.users.users.${n}.isNormalUser) null (
           builtins.attrNames config.users.users
         );
+      }
+      // lib.optionalAttrs config.features.desktop.theme.enable {
         appearance = {
           scheme = "Synced";
           theme_mode = config.stylix.polarity;
