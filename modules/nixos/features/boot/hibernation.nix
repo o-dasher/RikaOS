@@ -24,6 +24,8 @@ in
     '';
 
     systemd.sleep.settings.Sleep = {
+      HibernateDelaySec = "30min";
+
       # Reason: Default SuspendState falls back from "mem" to "freeze" (s2idle) when an early wake event
       # aborts S3. On AM5 (Raphael iGPU + Navi 22 dGPU), s2idle is unsupported (-EINVAL) and leaves the
       # dGPU SMU and xHCI controller wedged in a self-deadlocking reset loop.
