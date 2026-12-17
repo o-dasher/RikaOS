@@ -14,7 +14,7 @@ let
       app_id = "^(signal)$";
     }
     {
-      enable = config.programs.nixcord.discord.vencord.enable;
+      enable = config.features.social.discord.enable;
       app_id = "^(discord)$";
     }
     {
@@ -36,7 +36,7 @@ let
         default_maximize = true;
       }
     ]
-    ++ lib.optionals config.programs.nixcord.discord.vencord.enable [
+    ++ lib.optionals config.features.social.discord.enable [
       {
         match = {
           app_id = "^(discord)$";

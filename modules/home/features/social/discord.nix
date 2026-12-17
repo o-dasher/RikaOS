@@ -16,10 +16,11 @@ in
 
     programs.nixcord = {
       enable = true;
-      discord = {
-        openASAR.enable = false;
+      discord.electron = {
+        enable = true;
+        clientMod = "vencord";
         krisp.enable = true;
-        vencord.enable = true;
+        openASAR.enable = false;
       };
       config.plugins = {
         fakeNitro.enable = true;

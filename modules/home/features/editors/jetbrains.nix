@@ -21,9 +21,9 @@ in
 
     home.packages =
       with pkgs;
-      lib.optionals cfg.datagrip.enable [ jetbrains.datagrip ]
-      ++ lib.optionals cfg.rider.enable [ jetbrains.rider ]
-      ++ lib.optionals cfg.clion.enable [ jetbrains.clion ]
+      lib.optionals cfg.datagrip.enable [ datagrip ]
+      ++ lib.optionals cfg.rider.enable [ rider ]
+      ++ lib.optionals cfg.clion.enable [ clion ]
       ++ lib.optionals cfg.android-studio.enable [
         android-tools
         android-studio
