@@ -15,7 +15,7 @@ let
     }
     {
       enable = config.features.social.discord.enable;
-      app_id = "^(discord)$";
+      app_id = "^(com\\.discord\\.libdiscord)$";
     }
     {
       enable = config.features.social.zapfast.enable;
@@ -34,15 +34,6 @@ let
         default_workspace = "2";
         default_focused = false;
         default_maximize = true;
-      }
-    ]
-    ++ lib.optionals config.features.social.discord.enable [
-      {
-        match = {
-          app_id = "^(discord)$";
-          title = "^(Discord Updater)$";
-        };
-        default_floating = true;
       }
     ]
     ++ lib.concatLists (

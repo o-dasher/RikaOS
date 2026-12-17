@@ -11,20 +11,15 @@ in
 
   config = lib.mkIf cfg.enable {
     xdg.autostart.entries = [
-      (config.rika.utils.mkAutostartApp { pkg = config.programs.nixcord.finalPackage.discord; })
+      (config.rika.utils.mkAutostartApp { pkg = config.programs.nixcord.finalPackage.phoenix; })
     ];
 
     programs.nixcord = {
       enable = true;
-      discord.electron = {
+      config.plugins.sunbird.fakenitro.enable = true;
+      discord.phoenix = {
         enable = true;
-        clientMod = "vencord";
-        krisp.enable = true;
-        openASAR.enable = false;
-      };
-      config.plugins = {
-        fakeNitro.enable = true;
-        webScreenShareFixes.enable = true;
+        clientMod = "sunbird";
       };
     };
   };
