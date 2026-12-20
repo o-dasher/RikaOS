@@ -30,7 +30,10 @@ mnw.lib.wrap pkgs {
       typst-preview-nvim
     ];
 
-    dev.config.pure = ../../dotfiles/nvim;
+    dev.config = {
+      pure = ../../dotfiles/nvim;
+      impure = "/shared/.config/public/dotfiles/nvim";
+    };
   };
 
   extraBinPath = with pkgs; [
