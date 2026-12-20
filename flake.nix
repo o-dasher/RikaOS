@@ -122,10 +122,11 @@
             (_final: prev: {
               # Lix
               inherit (lixSet prev)
-                nixpkgs-review
+                colmena
+                lix
                 nix-eval-jobs
                 nix-fast-build
-                colmena
+                nixpkgs-review
                 ;
             })
           ];
@@ -169,16 +170,18 @@
           ...
         }:
         [
-          { nix.package = (lixSet pkgsFor.${system}).lix; }
           ./modules/nixos
           ./hosts/${hostName}/configuration.nix
           stylix.nixosModules.stylix
           agenix.nixosModules.default
           home-manager.nixosModules.home-manager
           {
-            nixpkgs.pkgs = pkgsFor.${system};
-            networking = { inherit hostName; };
-            system = { inherit stateVersion; };
+            nixpkgs = {
+              pkgs = pkgsFor.${system};
+              hostPlatform = lib.mkDefault system;
+            };
+            networking.hostName = hostName;
+            system.stateVersion = stateVersion;
             home-manager = {
               inherit extraSpecialArgs;
               useGlobalPkgs = true;
@@ -202,9 +205,12 @@
         {
           config,
           pkgs,
+          system,
           ...
         }:
         {
+          _module.args.pkgs = pkgsFor.${system} or (import nixpkgs { inherit system; });
+
           formatter = pkgs.nixfmt-tree;
 
           pre-commit.settings.hooks = {
@@ -242,7 +248,6 @@
           hostName: cfg:
           lib.nixosSystem {
             specialArgs = extraSpecialArgs;
-            inherit (cfg) system;
             modules = mkSystemModules hostName cfg;
           }
         ) systemConfigs;
@@ -258,7 +263,6 @@
                   inherit extraSpecialArgs;
                   pkgs = pkgsFor.${system};
                   modules = [
-                    { nix.package = (lixSet pkgsFor.${system}).lix; }
                     stylix.homeModules.stylix
                   ]
                   ++ mkHomeModules hostName (cfg // { inherit username; });

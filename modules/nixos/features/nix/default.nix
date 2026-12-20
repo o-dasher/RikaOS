@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  pkgs,
   nixCaches,
   ...
 }:
@@ -18,6 +19,7 @@ in
   config = {
     nix = lib.mkMerge [
       {
+        package = lib.mkDefault pkgs.lixPackageSets.stable.lix;
         extraOptions = config.rika.utils.nixAccessTokens;
         settings = {
           min-free = 8 * 1024 * 1024 * 1024; # 8 GiB
@@ -51,6 +53,7 @@ in
 
     programs.nh = {
       enable = true;
+      flake = "${config.rika.utils.configurationRoot}/private";
       clean = {
         enable = true;
         extraArgs = "--keep 3";
