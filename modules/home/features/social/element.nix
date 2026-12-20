@@ -13,8 +13,12 @@ in
   config = lib.mkIf cfg.enable {
     programs.element-desktop = {
       enable = true;
-      package = pkgs.element-desktop.override {
-        commandLineArgs = "--password-store=gnome-libsecret";
+      package = config.rika.utils.wrapPackage {
+        pkg = pkgs.element-desktop;
+        args = [
+          "--add-flags"
+          "--password-store=gnome-libsecret"
+        ];
       };
     };
   };
