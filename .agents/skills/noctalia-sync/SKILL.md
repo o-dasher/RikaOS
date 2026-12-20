@@ -1,14 +1,14 @@
 ---
 name: noctalia-sync
 description: >-
-  Sync imperative Noctalia shell changes into the declarative Home Manager
-  module (modules/home/features/desktop/wayland/noctalia.nix). Use when the user
-  asks to sync, import, or persist imperative Noctalia GUI settings into Nix.
+  Sync imperative Noctalia shell changes into the declarative dendritic module
+  (modules/features/desktop/noctalia.nix). Use when the user asks to sync,
+  import, or persist imperative Noctalia GUI settings into Nix.
 ---
 
 # Noctalia Imperative-to-Declarative Sync
 
-Use this workflow to sync settings changed imperatively in the Noctalia Settings GUI into [`modules/home/features/desktop/wayland/noctalia.nix`](file:///shared/.config/public/modules/home/features/desktop/wayland/noctalia.nix).
+Use this workflow to sync settings changed imperatively in the Noctalia Settings GUI into `flake.modules.homeManager.noctalia` inside [`modules/features/desktop/noctalia.nix`](file:///shared/.config/public/modules/features/desktop/noctalia.nix).
 
 ## Workflow
 
@@ -23,13 +23,13 @@ Before making any edits, back up `~/.local/state/noctalia/settings.toml` (if pre
 
 ### 3. Sync Settings into `noctalia.nix`
 
-Compare `~/Downloads/noctalia-config.toml` (and `~/.local/state/noctalia/settings.toml`) against [`modules/home/features/desktop/wayland/noctalia.nix`](file:///shared/.config/public/modules/home/features/desktop/wayland/noctalia.nix) and update `programs.noctalia.settings`:
+Compare `~/Downloads/noctalia-config.toml` (and `~/.local/state/noctalia/settings.toml`) against [`modules/features/desktop/noctalia.nix`](file:///shared/.config/public/modules/features/desktop/noctalia.nix) and update `programs.noctalia.settings` inside `flake.modules.homeManager.noctalia`:
 
 - **Preserve Nix abstractions and host conditionals**:
   - Replace float-serialized Stylix desktop opacity (`0.59999999999999998` / `0.60000002384185791`) with `config.stylix.opacity.desktop`.
   - Round 32-bit float serialization artifacts to clean decimals (e.g., `0.95999998226761818` → `0.96`, `0.34999999999999998` → `0.35`).
-  - Keep `gpu_usage` and `gpu_temp` widget definitions and capsule group `members` guarded by `lib.optionals hasAmdgpu` / `lib.optionalAttrs hasAmdgpu`.
-  - Keep `battery` widget definitions and capsule group `members` guarded by `lib.optionals isLaptop` / `lib.optionalAttrs isLaptop`.
+  - Keep `gpu_usage` and `gpu_temp` widget definitions and capsule group `members` guarded by `lib.optionals hasAmdgpu` / `lib.optionalAttrs hasAmdgpu` (`osConfig.rika.hardware.amdgpu`).
+  - Keep `battery` widget definitions and capsule group `members` guarded by `lib.optionals isLaptop` / `lib.optionalAttrs isLaptop` (`osConfig.rika.hardware.laptop`).
   - Use `mkSysmon` (`font_family = config.stylix.fonts.monospace.name`) on `sysmon` widgets.
   - Keep `idleTimers` (`idleTimers.lock`, `idleTimers.dpms`, `idleTimers.suspend`) in `idle.behavior`.
 - **Capsule groups (`bar.default.capsule_group`)**:
@@ -43,7 +43,7 @@ Compare `~/Downloads/noctalia-config.toml` (and `~/.local/state/noctalia/setting
 
 1. Stage the file explicitly:
    ```bash
-   git add modules/home/features/desktop/wayland/noctalia.nix
+   git add modules/features/desktop/noctalia.nix
    ```
 2. Build the generated `noctalia/config.toml` derivation and inspect it with `view_file` to verify 1:1 parity with `~/Downloads/noctalia-config.toml`:
    ```bash

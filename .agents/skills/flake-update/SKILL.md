@@ -11,7 +11,7 @@ description: >-
 
 # Flake Update & Automated Breakage Resolution
 
-This skill guides long-running, autonomous updates of Nix Flake inputs across multi-host NixOS systems and Home Manager user environments. It enforces a goal-oriented workflow (`/goal`) that systematically isolates and repairs upstream breakages, evaluates channel fallbacks following a strict freshness priority, prunes redundant flake inputs, and only concludes once every host system and user generation evaluates and compiles cleanly.
+This skill guides long-running, autonomous updates of Nix Flake inputs across multi-host NixOS systems and Home Manager user environments in RikaOS's dendritic layout (`flake-parts`, `denful/import-tree`, and `denful/flake-file`). It enforces a goal-oriented workflow (`/goal`) that systematically isolates and repairs upstream breakages, evaluates channel fallbacks following a strict freshness priority, prunes redundant flake inputs, and only concludes once every host system and user generation evaluates and compiles cleanly.
 
 ---
 
@@ -27,7 +27,11 @@ This skill guides long-running, autonomous updates of Nix Flake inputs across mu
    - Do NOT run `nixos-rebuild switch`, `home-manager switch`, `nh os switch`, `nh home switch`, `colmena apply`, or any command that activates configuration on this machine.
    - Verify strictly through dry-run builds (`nix build ... --dry-run`) or offline evaluation (`nix flake check --no-build`).
 
-3. **Sequential Channel Fallback Hierarchy (`nixos-unstable` -> `unstable-small` -> `nixpkgs-master` -> `stable`)**:
+3. **Dendritic Input Management (`denful/flake-file`)**:
+   - Never hand-edit `flake.nix`. Inputs are declared across dendritic modules under `modules/` via `flake-file.inputs.<name>` (e.g. `modules/flake/dendritic.nix`, `modules/flake/nixpkgs.nix`, and individual feature modules).
+   - Whenever adding, removing, or modifying any `flake-file.inputs` declaration, regenerate `flake.nix` with `nix run .#write-flake`, stage `flake.nix`, and verify `nix build .#checks.x86_64-linux.check-flake-file --no-link`.
+
+4. **Sequential Channel Fallback Hierarchy (`nixos-unstable` -> `unstable-small` -> `nixpkgs-master` -> `stable`)**:
    - Everything compiles against **Level 1 (`nixos-unstable`)** by default.
    - We **only ever descend to levels 2, 3, or 4 if we cannot get a proper compilation or if something is broken**, traversing each level in strict sequential order:
      - **Level 1: `nixos-unstable`** (`github:NixOS/nixpkgs/nixos-unstable`) — **[Default / Primary Target]**: The primary baseline for the entire flake. Everything must compile here unless an unresolvable breakage forces a descent.
@@ -35,7 +39,7 @@ This skill guides long-running, autonomous updates of Nix Flake inputs across mu
      - **Level 3: `nixpkgs-master`** (`github:NixOS/nixpkgs/master`) — **[Second Fallback]**: Descended to ONLY if Level 2 ALSO fails to compile or is broken. Tests if upstream git master compiles cleanly.
      - **Level 4: `stable`** (`github:NixOS/nixpkgs/nixos-26.05` or current stable) — **[Final Fallback]**: Descended to ONLY as a last resort if Levels 1, 2, AND 3 all fail to compile or function properly.
    - **Upward Ascension & Pruning**:
-     Whenever a secondary override exists at Level 2, 3, or 4, always test traversing back UP towards Level 1. If Level 1 compiles cleanly, immediately drop the override, remove the secondary input from `flake.nix`, and prune `flake.lock`.
+     Whenever a secondary override exists at Level 2, 3, or 4, always test traversing back UP towards Level 1. If Level 1 compiles cleanly, immediately drop the override from `modules/flake/nixpkgs.nix`, remove the secondary `flake-file.inputs.nixpkgs-<tier>` declaration, run `nix run .#write-flake`, and prune `flake.lock`.
 
 ---
 
@@ -63,6 +67,7 @@ done
 ```bash
 nix fmt
 nix flake check --no-build
+nix build .#checks.x86_64-linux.check-flake-file --no-link
 ```
 
 ---
@@ -74,8 +79,8 @@ nix flake check --no-build
    ```bash
    git status
    ```
-2. Inspect current `flake.nix` inputs and check which inputs currently exist in `flake.lock`.
-3. Note any existing secondary inputs or overrides currently in `flake.nix` (e.g. pinned packages or custom overlays).
+2. Inspect current `flake-file.inputs` across `modules/` (and the generated `flake.nix` / `flake.lock`).
+3. Note any existing secondary channel inputs, overlays, or `permittedInsecurePackages` in `modules/flake/nixpkgs.nix`.
 
 ---
 
@@ -98,7 +103,7 @@ nix flake check --no-build
 
 ### Step 3: Run the Verification Matrix
 Run dry-run checks against all discovered targets in the verification matrix.
-- If all targets succeed immediately: proceed to **Step 5 (Promotion & Pruning Audit)**.
+- If all targets succeed immediately: proceed to **Step 5 (Workaround & Secondary Input Audit)**.
 - If any target fails: capture the exact failure log and proceed to **Step 4 (Breakage Triage & Remediation)**.
 
 ---
@@ -111,7 +116,7 @@ Categorize the failure into one of the following archetypes:
 *Symptom*: `error: The option ... no longer has any effect; please remove it. Use ... instead.` or `error: undefined option ...`
 - **Action**:
   1. Inspect the upstream release notes or nixpkgs/home-manager commit introducing the change.
-  2. Update the option path or structure across `modules/nixos/` or `modules/home/`.
+  2. Update the option path or structure across `modules/features/`, `modules/hosts/`, `modules/users/`, or `modules/flake/`.
   3. Prefer modern structured settings (e.g., `services.<svc>.settings.<Section>` over legacy raw string `extraConfig`).
   4. Flatten single-child attribute sets where appropriate.
 
@@ -121,21 +126,21 @@ Categorize the failure into one of the following archetypes:
   1. Check if a simple in-tree patch or override fixes the compilation on `nixos-unstable` (e.g. `pkg.overrideAttrs`).
   2. If an external channel override is strictly necessary, descend the hierarchy level by level until a working compilation is achieved:
      - **Step 1 — Descend to Level 2 (`unstable-small`)**:
-       Test building the package against `github:NixOS/nixpkgs/nixos-unstable-small`. If it compiles cleanly, add input `nixpkgs-unstable-small` and inherit from it. Stop here.
+       Test building the package against `github:NixOS/nixpkgs/nixos-unstable-small`. If it compiles cleanly, declare `flake-file.inputs.nixpkgs-unstable-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";` in `modules/flake/nixpkgs.nix`, run `nix run .#write-flake`, lock it, and inherit from it. Stop here.
      - **Step 2 — Descend to Level 3 (`nixpkgs-master`)**:
-       If Level 2 ALSO fails to compile or is broken, test building against `github:NixOS/nixpkgs/master`. If it compiles cleanly, add input `nixpkgs-master` and inherit from it. Stop here.
+       If Level 2 ALSO fails to compile or is broken, test building against `github:NixOS/nixpkgs/master`. If it compiles cleanly, declare `flake-file.inputs.nixpkgs-master.url = "github:NixOS/nixpkgs/master";` in `modules/flake/nixpkgs.nix`, run `nix run .#write-flake`, lock it, and inherit from it. Stop here.
      - **Step 3 — Descend to Level 4 (`stable`)**:
        Only if Levels 1, 2, and 3 all fail to compile or function properly, fall back to the current stable release (`github:NixOS/nixpkgs/nixos-26.05`).
-  3. Scope the secondary input strictly to the broken package in the package overlay or host module:
+  3. Scope the secondary input strictly to the broken package in the overlay inside `modules/flake/nixpkgs.nix`:
      ```nix
-     inherit (mkPkgs system inputs.nixpkgs-<tier> [ ]) brokenPackage;
+     inherit (import inputs.nixpkgs-<tier> { inherit system; config.allowUnfree = true; }) brokenPackage;
      ```
-  4. Document which levels were tested and why the specific tier was chosen.
+  4. Document which levels were tested and why the specific tier was chosen with a `# TODO:` comment.
 
 #### Archetype C: Compositors, Graphical Drivers & Core Library ABI Mismatches
 *Symptom*: Graphical session crashes, buffer allocation/stutter, Wayland dmabuf negotiation failures, or `GLIBC_X.XX not found` when loading graphics drivers or desktop applications.
 - **Action**:
-  1. Ensure external compositor, desktop, or window manager flakes (and their Mesa / graphics dependencies) follow or align with the system's primary `nixpkgs` input (e.g., `inputs.<compositor-flake>.inputs.nixpkgs.follows = "nixpkgs";`).
+  1. Ensure external compositor, desktop, or window manager flakes (and their Mesa / graphics dependencies) follow or align with the system's primary `nixpkgs` input (e.g., `flake-file.inputs.<compositor-flake>.inputs.nixpkgs.follows = "nixpkgs";`).
   2. Prevent glibc forward-incompatibility: never let a driver in `/run/opengl-driver` depend on a newer glibc than the host binaries dlopening it.
   3. Ensure buffer modifier negotiation and Wayland protocol versions match across compositor and driver components.
 
@@ -143,8 +148,8 @@ Categorize the failure into one of the following archetypes:
 *Symptom*: `Package ... is marked as insecure, refusing to evaluate.` or `Package ... is marked as broken`.
 - **Action**:
   1. Fix any problem found (build errors, evaluation errors, and upstream deprecation or removal warnings such as removed plugins/options) so that every target in the verification matrix evaluates and builds cleanly without warnings.
-  2. For insecure packages, check if an updated/non-insecure alternative exists; if not, temporarily permit the specific package via `nixpkgs.config.permittedInsecurePackages` (or `permittedInsecurePackages` in the relevant host/home config).
-  3. Always leave a `TODO` comment above the temporary fix so it is revisited and removed on future runs.
+  2. For insecure packages, check if an updated/non-insecure alternative exists; if not, temporarily permit the specific package via `permittedInsecurePackages` in `modules/flake/nixpkgs.nix`.
+  3. Always leave a `# TODO:` comment above the temporary fix so it is revisited and removed on future runs.
 
 #### Workaround Annotation Rule
 Whenever introducing a workaround, compatibility shim (e.g. `lib.mkRenamedOptionModule`), package override, insecure-package exception, or problem handler (e.g. `problems.handlers.<pkg>.broken = "ignore"` or `permittedInsecurePackages`) to bypass an upstream breakage or maintain transitional compatibility:
@@ -167,10 +172,10 @@ Whenever introducing a workaround, compatibility shim (e.g. `lib.mkRenamedOption
    - If verification passes (or the upstream fix is confirmed) without regressions, apply the fix, remove the stale workaround and comment, and otherwise leave still-needed comments accurate.
 
 2. **Upward Ascension Test for Secondary Channel Inputs**:
-   Whenever `flake.nix` contains secondary channel inputs (Level 2 `unstable-small`, Level 3 `nixpkgs-master`, or Level 4 `stable`):
+   Whenever `modules/flake/nixpkgs.nix` contains secondary channel inputs (Level 2 `unstable-small`, Level 3 `nixpkgs-master`, or Level 4 `stable`):
    Always test ascending back towards Level 1:
    - **First, test Level 1 (`nixos-unstable`)**: Does the package now compile cleanly on the primary channel?
-     - **If YES**: Delete the override from `pkgsFor`, remove the secondary input from `inputs` and `outputs` in `flake.nix`, update `flake.lock`, and stage the files. You're done!
+     - **If YES**: Delete the override and `flake-file.inputs.nixpkgs-<tier>` from `modules/flake/nixpkgs.nix`, run `nix run .#write-flake`, run `nix flake lock`, and stage all modified files. You're done!
      - **If NO**: Proceed to test the next highest level.
    - **If currently on Level 3 or 4, test Level 2 (`unstable-small`)**: Does it compile on `unstable-small`?
      - **If YES**: Promote to Level 2 and prune the lower-level input.
@@ -183,19 +188,23 @@ Whenever introducing a workaround, compatibility shim (e.g. `lib.mkRenamedOption
 
 ### Step 6: Formatting, Pre-commit & Atomic Commit
 
-1. Format all Nix and Lua files:
+1. Regenerate `flake.nix` if any `flake-file.inputs` changed:
+   ```bash
+   nix run .#write-flake
+   ```
+2. Format all Nix and Lua files:
    ```bash
    nix fmt
    ```
-2. Run pre-commit checks:
+3. Run pre-commit checks:
    ```bash
    git add <modified-files>
    nix develop -c pre-commit run
    ```
-3. Inspect staged changes:
+4. Inspect staged changes:
    ```bash
    git status
    git diff --cached --stat
    ```
-4. Create an atomic commit following Conventional Commits (e.g. `feat(flake): update inputs and adapt to upstream changes`).
-5. Only when all tests pass, output `<!-- GOAL_COMPLETE -->`.
+5. Create an atomic commit following Conventional Commits (e.g. `feat(flake): update inputs and adapt to upstream changes`).
+6. Only when all tests pass, output `<!-- GOAL_COMPLETE -->`.

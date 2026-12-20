@@ -1,15 +1,15 @@
 # RikaOS
 
-Personal NixOS and Home Manager configurations for my desktop and laptop, managed with Nix Flakes and Lix.
+Personal NixOS and Home Manager configurations for my desktop and laptop, structured with the **Dendritic Nix** pattern (`flake-parts`, `denful/import-tree`, and `denful/flake-file`) and evaluated with **Lix**.
 
 ## Overview
 
-- **Modules**: System and user configurations split into reusable `features` and `profiles` across `modules/nixos` and `modules/home`.
+- **Architecture**: Dendritic flake layout where every `.nix` file under `modules/` is an auto-discovered `flake-parts` module grouped vertically by domain (`modules/flake/`, `modules/features/`, `modules/hosts/`, `modules/users/`). Feature modules co-locate their NixOS, Home Manager, generic modules, and `flake-file.inputs`.
 - **Nix implementation**: Evaluated using [Lix](https://lix.systems).
-- **Desktop**: [Umbriel](https://noctalia.dev) configured with TOML (`dotfiles/umbriel/config.toml`).
+- **Desktop**: [Umbriel](https://noctalia.dev) configured with TOML (`dotfiles/umbriel/config.toml`) and per-app Home Manager window rules (`rika.umbriel.windowRules`).
 - **Terminal & Shell**: [Ghostty](https://ghostty.org/) with [Fish](https://fishshell.com/) and [Starship](https://starship.rs/).
 - **Editor**: Neovim managed via [`mnw`](https://github.com/Gerg-L/mnw) with Lua config in `dotfiles/nvim/` (and a standalone subflake in `flakes/neovim`).
-- **Theming**: System-wide theming handled by [Stylix](https://github.com/nix-community/stylix).
+- **Theming**: System-wide and user-level theming unified in `modules/features/desktop/theme.nix` via [Stylix](https://github.com/nix-community/stylix).
 
 ## Hosts
 
@@ -46,7 +46,7 @@ nix build .#homeConfigurations."username@hostname".activationPackage
 
 ### Easy Anti-Cheat (Fortnite) Setup on a New Machine
 
-Hosts with `features.boot.eac.enable = true` (such as `hinamizawa`) use [`xddxdd/nix-cachyos-kernel`](https://github.com/xddxdd/nix-cachyos-kernel/blob/release/docs/eac.md) (`nixosModules.cachyos-eac` inside `specialisation.eac` and `nixosModules.epic-eac`) to deploy CachyOS's pre-signed `linux-cachyos-eac` kernel and `systemd-boot` alongside Limine.
+Hosts importing `modules.nixos.eac` (such as `hinamizawa`, via `modules/features/boot/eac.nix`) use [`xddxdd/nix-cachyos-kernel`](https://github.com/xddxdd/nix-cachyos-kernel/blob/release/docs/eac.md) (`nixosModules.cachyos-eac` inside `specialisation.eac` and `nixosModules.epic-eac`) to deploy CachyOS's pre-signed `linux-cachyos-eac` kernel and `systemd-boot` alongside Limine.
 
 **Prerequisites in UEFI:** Secure Boot enabled (with your existing `sbctl` + Microsoft keys plus the official CachyOS EAC CA added to UEFI `db` per the [CachyOS Secure Boot guide](https://wiki.cachyos.org/configuration/easy_anti_cheat/#if-you-already-use-secure-boot); keep your LUKS passphrase / Windows BitLocker recovery key handy), TPM 2.0 (AMD fTPM / Intel PTT), and IOMMU (AMD-Vi / Intel VT-d).
 
@@ -82,9 +82,15 @@ Hosts with `features.boot.eac.enable = true` (such as `hinamizawa`) use [`xddxdd
   ```
   *Includes `nixfmt`, `stylua`, `biome`, `deadnix`, `statix`, `marksman`, `nixd`, `lua-language-server`, and `vscode-json-languageserver`.*
 
-- **Evaluation check**:
+- **Regenerate `flake.nix`** (whenever `flake-file.inputs` changes in any module):
+  ```bash
+  nix run .#write-flake
+  ```
+
+- **Evaluation & Flake-File Parity Check**:
   ```bash
   nix flake check --no-build
+  nix build .#checks.x86_64-linux.check-flake-file --no-link
   ```
 
 - **Standalone Neovim**:
@@ -96,11 +102,11 @@ Hosts with `features.boot.eac.enable = true` (such as `hinamizawa`) use [`xddxdd
 
 | Path | Description |
 |---|---|
-| `flake.nix` | Flake entry point defining inputs, outputs, Lix packages, NixOS systems, and Colmena. |
-| `hosts/` | Machine-specific configurations (`hinamizawa`, `gensokyo`) and user entries. |
-| `modules/nixos/` | Reusable NixOS system modules (`features/` and `profiles/`). |
-| `modules/home/` | Reusable Home Manager modules (`features/` and `profiles/`). |
-| `modules/lib/` | Shared utility library (`theme.nix`, `utils.nix`). |
+| `flake.nix` | Auto-generated minimal dendritic entry point managed by `denful/flake-file`. |
+| `modules/flake/` | Flake-level plumbing (`dendritic.nix`, `meta.nix`, `nixpkgs.nix`, `devshell.nix`, `hosts.nix`). |
+| `modules/features/` | Vertical, domain-grouped dendritic feature modules (`flake.modules.{nixos,homeManager,generic}` + `flake-file.inputs`). |
+| `modules/hosts/` | Machine definitions (`hinamizawa`, `gensokyo`) and `_hardware.nix` scans ignored by `import-tree`. |
+| `modules/users/` | Co-located user definitions combining NixOS accounts and Home Manager environments (`rika`, `satoko`, `thiago`). |
 | `dotfiles/` | Configuration files (Umbriel setup, Neovim, IdeaVim, Zed). |
 | `flakes/neovim/` | Standalone `mnw` Neovim wrapper package and devMode flake. |
 | `assets/` | Wallpapers, OpenRGB profiles, QMK layouts, and ASCII artwork. |
