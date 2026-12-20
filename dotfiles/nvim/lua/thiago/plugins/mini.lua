@@ -15,11 +15,11 @@ local visit_keys = {
 
 for i = 1, 5, 1 do
 	table.insert(visit_keys, {
-		"<leader>" .. i .. ">",
+		"<leader>" .. i,
 		function()
 			local paths = require("mini.visits").list_paths()
 			if paths[i] then
-				vim.cmd("edit " .. paths[i])
+				vim.cmd.edit(paths[i])
 			end
 		end,
 	})

@@ -19,10 +19,7 @@
         dev = self.packages.${system}.default.devMode;
         default = import ./package.nix {
           inherit mnw;
-          pkgs = import nixpkgs {
-            inherit system;
-            config.allowUnfree = true;
-          };
+          pkgs = nixpkgs.legacyPackages.${system};
         };
       });
     };

@@ -51,7 +51,7 @@ return {
 
 			-- nix
 			"nixd",
-			"nil",
+			"nil_ls",
 
 			-- typescript
 			"ts_ls",
@@ -67,14 +67,6 @@ return {
 			"bashls", -- bash
 		}
 
-		local available_servers = vim.tbl_filter(function(server)
-			local ok, mod = pcall(require, "lspconfig.configs." .. server)
-			local cmd = (vim.lsp.config[server] or (ok and mod.default_config) or {}).cmd
-			local bin = type(cmd) == "table" and cmd[1]
-				or (type(cmd) == "function" and (pcall(cmd) and select(2, pcall(cmd))[1]))
-			return bin and vim.fn.executable(bin) == 1
-		end, servers)
-
-		vim.lsp.enable(available_servers)
+		vim.lsp.enable(servers)
 	end,
 }
