@@ -40,7 +40,7 @@ let
 in
 {
   options.rika.pkgsFor = lib.mkOption {
-    type = lib.types.lazyAttrsOf lib.types.raw;
+    type = lib.types.lazyAttrsOf lib.types.pkgs;
     default = pkgsFor;
     readOnly = true;
     internal = true;

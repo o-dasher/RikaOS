@@ -189,6 +189,7 @@ Available user targets:
 - **Autostart Apps via Attributes**: Always use `config.rika.utils.mkAutostartApp` with `xdg.autostart.entries` to configure application autostarts within their feature modules rather than creating ad-hoc shell loops or wrapper scripts.
 - **Direct XDG Config Links**: Link static dotfiles directly via `xdg.configFile."<target>".source = rika.dotfiles + "/...";` rather than wrapper helpers.
 - **Stylix Theming**: Theme palettes and NixOS/Home Manager targets are unified in `modules/features/desktop/theme.nix` (`flake.modules.{generic,nixos,homeManager}.theme`).
+- **Strictly Type All Custom Options**: Never use untyped escape hatches (`lib.types.anything`, `lib.types.raw`, `lib.types.unspecified`, or bare `lib.types.attrs`) for custom Nix options. Match the option's actual interface using format types (e.g. `(pkgs.formats.toml { }).type`), `lib.types.submodule` for owned structured schemas, `lib.types.deferredModule` for NixOS/HM modules, `lib.types.pkgs` / `lib.types.package` for packages, and `lib.types.functionTo` for helpers.
 - **Flatten Single-Child Attribute Paths**: Avoid introducing nested attribute set blocks when defining only a single child attribute under a namespace. Collapse lone nested attributes into dotted notation (e.g. `services.openssh.enable = true;`). Reserve braced attribute set blocks (`{ ... }`) strictly for scopes containing two or more sibling keys sharing the same prefix.
   ```nix
   # Preferred (collapsed single children, braced multi-attributes):

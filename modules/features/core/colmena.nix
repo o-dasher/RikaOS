@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
   inherit (config) rika;
   targetSystems = lib.unique (map (c: c.system) (lib.attrValues rika.hosts));
@@ -9,7 +14,7 @@ in
       meta = {
         nixpkgs = rika.pkgsFor.${lib.head targetSystems};
         nodeNixpkgs = lib.mapAttrs (_: cfg: rika.pkgsFor.${cfg.system}) rika.hosts;
-        inherit (rika) specialArgs;
+        specialArgs = { inherit inputs; };
       };
     }
     // lib.mapAttrs (hostName: cfg: {

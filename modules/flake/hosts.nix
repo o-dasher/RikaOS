@@ -92,19 +92,11 @@ in
     };
 
     mkSystemModules = lib.mkOption {
-      type = lib.types.raw;
+      type = lib.types.functionTo (lib.types.functionTo (lib.types.listOf lib.types.deferredModule));
       default = mkSystemModules;
       readOnly = true;
       internal = true;
       description = "Assemble NixOS module list for a host entry.";
-    };
-
-    specialArgs = lib.mkOption {
-      type = lib.types.attrsOf lib.types.raw;
-      default = specialArgs;
-      readOnly = true;
-      internal = true;
-      description = "Shared specialArgs passed into NixOS, Home Manager, and Colmena evaluations.";
     };
   };
 

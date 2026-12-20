@@ -6,10 +6,13 @@ in
 {
   flake.modules.homeManager = {
     base =
-      { lib, ... }:
+      { lib, pkgs, ... }:
+      let
+        toml = pkgs.formats.toml { };
+      in
       {
         options.rika.umbriel.windowRules = lib.mkOption {
-          type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
+          type = lib.types.listOf (lib.types.attrsOf toml.type);
           default = [ ];
           description = "Declarative Umbriel window rules contributed by application modules.";
         };

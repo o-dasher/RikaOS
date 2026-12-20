@@ -86,7 +86,7 @@ in
 
     # TODO: Remove once upstream hercules-ci/flake-parts sets `key` in extras/modules.nix.
     modules = lib.mkOption {
-      type = lib.types.lazyAttrsOf (lib.types.lazyAttrsOf lib.types.raw);
+      type = lib.types.lazyAttrsOf (lib.types.lazyAttrsOf lib.types.deferredModule);
       readOnly = true;
       internal = true;
       default = lib.mapAttrs (
@@ -162,7 +162,8 @@ in
               );
 
           mkAutostartApp =
-            mkReadOnly lib.types.raw "Create an XDG autostart desktop entry wrapped with app2unit."
+            mkReadOnly (lib.types.functionTo lib.types.str)
+              "Create an XDG autostart desktop entry wrapped with app2unit."
               (
                 {
                   pkg,
@@ -185,7 +186,8 @@ in
               );
 
           wrapPackage =
-            mkReadOnly lib.types.raw "Wrap package binaries with makeWrapper arguments via symlinkJoin."
+            mkReadOnly (lib.types.functionTo lib.types.package)
+              "Wrap package binaries with makeWrapper arguments via symlinkJoin."
               (
                 {
                   pkg,
