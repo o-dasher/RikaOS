@@ -5,7 +5,7 @@
 **RikaOS** is a modular NixOS and Home Manager configuration repository built with **Nix Flakes** and **Lix** (the modern Nix implementation). It manages system configurations, dotfiles, themes via Stylix, and secrets via a two-tier Agenix architecture.
 
 Key components:
-- **Flake-based & Lix**: Fully reproducible builds using Lix (`pkgs.lixPackageSets.git`) as the package set and runtime evaluator across all systems.
+- **Flake-based & Lix**: Fully reproducible builds using Lix (`pkgs.lixPackageSets.stable`) as the package set and runtime evaluator across all systems.
 - **Modular Design**: Separated into granular `features` and high-level `profiles` across `modules/nixos` and `modules/home`.
 - **Umbriel Compositor**: Desktop compositor managed via declarative TOML (`dotfiles/umbriel/config.toml`) and dynamic Home Manager rules (`modules/home/features/desktop/umbriel/`).
 - **Neovim via `mnw`**: Declarative Neovim wrapper (`flakes/neovim`) with out-of-store Lua configurations for rapid development and testing.
@@ -133,7 +133,7 @@ Available user targets:
 │   │   ├── features/        # Granular user capabilities (cli, desktop, editors, gaming, etc.)
 │   │   └── profiles/        # High-level user profiles (browser, dev, gaming, multimedia, etc.)
 │   └── lib/                 # Shared helper libraries
-│       ├── utils.nix        # rika.utils (idleTimers, autostart, configurationRoot, secrets)
+│       ├── utils.nix        # rika.utils (idleTimers, autostart, wrapPackage, configurationRoot, secrets)
 │       └── theme.nix        # Stylix theme definitions & base16 paletting
 ├── dotfiles/                # Configuration files linked into XDG config
 │   ├── umbriel/             # Umbriel configuration (config.toml)
@@ -176,4 +176,4 @@ Available user targets:
   ```
 - **Attribute Ordering by Complexity**: Structure bindings within attribute sets progressively by cognitive load and visual weight. Place simple, compact scalar declarations (such as booleans, primitive values, package references, and short single-line strings) at the top of the enclosing block. Position multi-line attribute sets, nested blocks, custom generators, and complex functions at the bottom.
 - **Sequential Channel Fallback Hierarchy**: Default to `nixos-unstable` across all configurations. Only descend through secondary channels if compilation fails or a package is broken, traversing each level in strict sequential order: `nixos-unstable` (Level 1) -> `unstable-small` (Level 2) -> `nixpkgs-master` (Level 3) -> `stable` (Level 4). Recheck and prune secondary channel inputs back up to `nixos-unstable` as soon as it compiles cleanly.
-- **Code Formatting**: The flake devShell (`nix develop`) provides `nixfmt`, `stylua`, `nil`, and `statix`. Maintain consistent formatting across Nix and Lua code.
+- **Code Formatting**: The flake devShell (`nix develop`) provides `nixfmt`, `stylua`, `biome`, `deadnix`, `statix`, and `nixd`. Maintain consistent formatting across Nix and Lua code.
