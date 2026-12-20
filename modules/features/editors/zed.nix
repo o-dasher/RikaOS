@@ -1,0 +1,62 @@
+{ config, ... }:
+let
+  inherit (config) rika;
+in
+{
+  flake.modules.homeManager.zed =
+    { lib, ... }:
+    {
+      xdg.configFile."zed/keymap.json".source = rika.dotfiles + "/zed/keymap.json";
+
+      programs.zed-editor = {
+        enable = true;
+        mutableUserSettings = false;
+        extensions = [ "catppuccin-blur" ];
+        userSettings = {
+          base_keymap = "VSCode";
+          collaboration_panel.dock = "right";
+          format_on_save = "on";
+          git_panel.button = false;
+          theme = lib.mkForce "Catppuccin Mocha (Blur) [Heavy]";
+          gutter.folds = false;
+          hard_tabs = false;
+          outline_panel.dock = "right";
+          project_panel.dock = "right";
+          relative_line_numbers = "enabled";
+          scrollbar.show = "never";
+          show_wrap_guides = true;
+          tab_bar.show = false;
+          tab_size = 4;
+          terminal.button = false;
+          vertical_scroll_margin = 4;
+          vim_mode = true;
+          which_key.enabled = false;
+          wrap_guides = [ 80 ];
+          load_direnv = "direct";
+          agent = {
+            auto_compact.threshold = "75%";
+            sandbox_permissions = {
+              allow_all_hosts = true;
+              allow_fs_write_all = true;
+            };
+          };
+          centered_layout = {
+            left_padding = 0.15;
+            right_padding = 0.15;
+          };
+          languages = {
+            LaTeX.tab_size = 2;
+            Typst.tab_size = 2;
+          };
+          toolbar = {
+            breadcrumbs = false;
+            quick_actions = false;
+          };
+          vim = {
+            toggle_relative_line_numbers = true;
+            use_system_clipboard = "never";
+          };
+        };
+      };
+    };
+}
