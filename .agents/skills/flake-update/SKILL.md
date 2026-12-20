@@ -147,8 +147,8 @@ Categorize the failure into one of the following archetypes:
   3. Always leave a `TODO` comment above the temporary fix so it is revisited and removed on future runs.
 
 #### Workaround Annotation Rule
-Whenever introducing a workaround, package override, insecure-package exception, or problem handler (e.g. `problems.handlers.<pkg>.broken = "ignore"` or `permittedInsecurePackages`) to bypass an upstream breakage:
-- **Always add a `TODO` (and/or `WORKAROUND`) comment** above the temporary fix explicitly stating the upstream cause and prompting its removal on future runs:
+Whenever introducing a workaround, compatibility shim (e.g. `lib.mkRenamedOptionModule`), package override, insecure-package exception, or problem handler (e.g. `problems.handlers.<pkg>.broken = "ignore"` or `permittedInsecurePackages`) to bypass an upstream breakage or maintain transitional compatibility:
+- **Always add a `TODO` (and/or `WORKAROUND`) comment** above the temporary fix explicitly stating the cause/removal condition and prompting its removal on future runs:
   ```nix
   # TODO: <reason/issue URL> - revisit and remove on next flake-update.
   ```
@@ -162,7 +162,7 @@ Whenever introducing a workaround, package override, insecure-package exception,
    ```bash
    rg -n -i "(workaround|todo|fixme|hack|xxx)"
    ```
-   - For every `WORKAROUND`, check whether upstream (Nixpkgs, Home Manager, or external flakes) has resolved the underlying issue after the update, and test removing or disabling the workaround cleanly.
+   - For every `WORKAROUND`, compatibility shim (`mkRenamedOptionModule` / `mkRemovedOptionModule`), or temporary override, check whether upstream or downstream configs (including `/shared/.config/private`) still require it, and test removing it cleanly.
    - For every `TODO`, `FIXME`, `HACK`, or similar deferred note, inspect whether the updated inputs or current state now allow implementing the proper fix directly and cleanly.
    - If verification passes (or the upstream fix is confirmed) without regressions, apply the fix, remove the stale workaround and comment, and otherwise leave still-needed comments accurate.
 

@@ -7,6 +7,7 @@ let
   cfg = config.profiles.browser;
 in
 {
+  # TODO: Remove once confirmed unused in /shared/.config/private - revisit on next flake-update.
   imports = [
     (lib.mkRenamedOptionModule
       [ "profiles" "browser" "brave" "enable" ]
