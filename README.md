@@ -63,6 +63,16 @@ Hosts with `features.boot.eac.enable = true` (such as `hinamizawa`) use [`xddxdd
 3. **Boot into EAC and launch:**
    - Pick **Fortnite (CachyOS EAC)** in Limine.
    - Launch `epic-games-launcher` and approve Epic's EAC installation prompt. Check service status with `systemctl status easyanticheat_eos.socket`.
+4. **Enroll TPM2 LUKS auto-unlock for both kernels** (PCR 7 differs between `sbctl`-signed Limine and CachyOS-signed EAC, so each LUKS device needs one TPM2 slot per boot path):
+   - Boot into the **first** kernel (e.g. normal Limine) and enroll each LUKS partition (use `--wipe-slot=tpm2` only if resetting stale slots after a BIOS or Secure Boot key change):
+     ```bash
+     sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=0+2+7 /dev/disk/by-uuid/<luks-uuid>
+     ```
+   - Reboot into the **second** kernel (e.g. CachyOS EAC) and add a second slot **without** `--wipe-slot=tpm2`:
+     ```bash
+     sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0+2+7 /dev/disk/by-uuid/<luks-uuid>
+     ```
+   - Verify both `tpm2` slots are present with `sudo systemd-cryptenroll /dev/disk/by-uuid/<luks-uuid>` (or inspect an existing token's PCRs with `sudo cryptsetup token export --token-id 0 /dev/disk/by-uuid/<luks-uuid> | jq '{pcrs: .["tpm2-pcrs"], bank: .["tpm2-pcr-bank"]}'`).
 
 ## Development & Tooling
 
