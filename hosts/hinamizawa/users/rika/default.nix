@@ -1,11 +1,22 @@
 {
+  lib,
   pkgs,
+  config,
   inputs,
+  osConfig ? null,
   ...
 }:
 {
   stylix.image = ../../../../assets/Wallpapers/luckystar.png;
   programs.imv.enable = true;
+
+  xdg.autostart.entries =
+    lib.optionals (osConfig != null && osConfig.services.hardware.openrgb.enable)
+      [
+        (config.rika.utils.mkAutostartApp {
+          pkg = osConfig.services.hardware.openrgb.package;
+        })
+      ];
 
   home = {
     sessionVariables.OSU_SDL3 = 1;
