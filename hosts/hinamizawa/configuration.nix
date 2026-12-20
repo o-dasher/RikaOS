@@ -16,12 +16,9 @@
     cores = 6;
   };
 
-  services = {
-    cloudflare-warp.enable = true;
-    transmission = {
-      openPeerPorts = true;
-      openRPCPort = false;
-    };
+  services.transmission = {
+    openPeerPorts = true;
+    openRPCPort = false;
   };
 
   features = {
@@ -33,7 +30,10 @@
       enable = true;
       privacyIPv6.enable = true;
       vpn.enable = true;
-      cloudflare.dns.enable = true;
+      cloudflare = {
+        dns.enable = true;
+        warp.enable = true;
+      };
     };
     boot = {
       eac.enable = true;

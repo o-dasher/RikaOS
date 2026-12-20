@@ -9,21 +9,19 @@
 
   home = {
     sessionVariables.OSU_SDL3 = 1;
-    packages =
-      with pkgs;
-      [
-        # I love my keyboard.
-        vial
+    packages = with pkgs; [
+      # I love my keyboard.
+      vial
 
-        # tools
-        bitwarden-desktop
-        pwvucontrol
+      # tools
+      bitwarden-desktop
+      pwvucontrol
 
-        # gaming
-        shadps4-qtlauncher
-        liborbispkg-pkgtool
-      ]
-      ++ [ inputs.nix-gaming.packages.${pkgs.stdenv.hostPlatform.system}.osu-lazer-bin ];
+      # gaming
+      inputs.nix-gaming.packages.${stdenv.hostPlatform.system}.osu-lazer-bin
+      shadps4-qtlauncher
+      liborbispkg-pkgtool
+    ];
   };
 
   profiles = {

@@ -28,12 +28,19 @@ let
   ];
 
   windowRules =
-    lib.optionals (config.profiles.browser.enable && config.profiles.browser.brave.enable) [
+    lib.optionals config.features.browser.brave.enable [
       {
         match.app_id = "^(brave-origin)$";
         default_workspace = "2";
         default_focused = false;
         default_maximize = true;
+      }
+    ]
+    ++ lib.optionals config.features.multimedia.melba.enable [
+      {
+        match.app_id = "^(melba)$";
+        default_workspace = "6";
+        default_focused = false;
       }
     ]
     ++ lib.concatLists (

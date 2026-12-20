@@ -1,68 +1,29 @@
 {
   lib,
   config,
-  pkgs,
   ...
 }:
 let
   cfg = config.profiles.browser;
 in
 {
-  options.profiles.browser = {
-    enable = lib.mkEnableOption "Browser profile.";
-    librewolf.enable = lib.mkEnableOption "LibreWolf browser." // {
-      default = true;
-    };
-    brave.enable = lib.mkEnableOption "Brave browser." // {
-      default = true;
-    };
-  };
+  imports = [
+    (lib.mkRenamedOptionModule
+      [ "profiles" "browser" "brave" "enable" ]
+      [ "features" "browser" "brave" "enable" ]
+    )
+    (lib.mkRenamedOptionModule
+      [ "profiles" "browser" "librewolf" "enable" ]
+      [ "features" "browser" "librewolf" "enable" ]
+    )
+  ];
+
+  options.profiles.browser.enable = lib.mkEnableOption "Browser profile.";
 
   config = lib.mkIf cfg.enable {
-    programs = {
-      librewolf = lib.mkIf cfg.librewolf.enable {
-        enable = true;
-        settings."privacy.resistFingerprinting.letterboxing" = false;
-        policies = {
-          SearchEngines = {
-            Default = "Google";
-            Add = [
-              {
-                Name = "Google";
-                URLTemplate = "https://www.google.com/search?q={searchTerms}";
-                Method = "GET";
-                IconURL = "https://www.google.com/favicon.ico";
-                Alias = "@g";
-              }
-            ];
-          };
-          ExtensionSettings =
-            builtins.mapAttrs
-              (_: slug: {
-                installation_mode = "force_installed";
-                install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
-              })
-              {
-                "uBlock0@raymondhill.net" = "ublock-origin";
-                "addon@darkreader.org" = "darkreader";
-                "{446900e4-71c2-419f-a6a7-df9c091e268b}" = "bitwarden-password-manager";
-              };
-        };
-      };
-      brave = lib.mkIf cfg.brave.enable {
-        enable = true;
-        package = pkgs.brave-origin;
-        commandLineArgs = [ "--remote-debugging-port=9222" ];
-        extensions = [
-          "nngceckbapebfimnlniiiahkandclblb" # Bitwarden
-          "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
-          "ehdehfcjlmekjdolbbmjgokdfeoocccd" # osu! subdivide nations
-        ];
-      };
+    features.browser = {
+      brave.enable = lib.mkDefault true;
+      librewolf.enable = lib.mkDefault true;
     };
-
-    xdg.autostart.entries = lib.optionals cfg.brave.enable [
-      (config.rika.utils.mkAutostartApp { pkg = config.programs.brave.finalPackage; })
-    ];
   };
 }
