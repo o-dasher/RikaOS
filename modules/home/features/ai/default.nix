@@ -14,6 +14,8 @@ in
   options.features.ai.enable = lib.mkEnableOption "Personal AI agents, ACP, and MCP integration.";
 
   config = lib.mkIf cfg.enable {
+    home.packages = [ pkgs.antigravity-hub ];
+
     programs = {
       codex = {
         enable = true;
