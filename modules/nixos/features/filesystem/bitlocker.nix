@@ -33,6 +33,13 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = cfg.keyFile != null;
+        message = "features.filesystem.bitlocker.keyFile must be set when BitLocker unlock is enabled.";
+      }
+    ];
+
     boot.supportedFilesystems.ntfs = true;
 
     # Declarative per-drive systemd unlock units using cryptsetup
@@ -40,15 +47,22 @@ in
       name: device:
       lib.nameValuePair "bitlk-${name}" {
         description = "Unlock BitLocker drive ${name}";
-        after = [ "agenix.service" ];
-        wants = [ "agenix.service" ];
         wantedBy = [ "multi-user.target" ];
+        path = with pkgs; [
+          coreutils
+          cryptsetup
+        ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-          ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.coreutils}/bin/tr -d \"\\r\\n\" < ${cfg.keyFile} | ${pkgs.cryptsetup}/bin/cryptsetup open --type bitlk ${device} bitlk-${name} || true'";
-          ExecStop = "${pkgs.cryptsetup}/bin/cryptsetup close bitlk-${name} || true";
         };
+        script = ''
+          tr -d '\r\n' < ${lib.escapeShellArg cfg.keyFile} \
+            | cryptsetup open --type bitlk ${lib.escapeShellArg device} bitlk-${name} || true
+        '';
+        preStop = ''
+          cryptsetup close bitlk-${name} || true
+        '';
       }
     ) cfg.drives;
 

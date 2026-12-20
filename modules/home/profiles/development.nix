@@ -2,6 +2,7 @@
   pkgs,
   lib,
   config,
+  osConfig ? null,
   ...
 }:
 let
@@ -11,7 +12,7 @@ in
   options.profiles.development.enable = lib.mkEnableOption "Development profile.";
 
   config = lib.mkIf cfg.enable {
-    services.gnome-keyring.enable = true;
+    services.gnome-keyring.enable = osConfig == null || !osConfig.services.gnome.gnome-keyring.enable;
     home.packages = with pkgs; [ wget ];
 
     programs = {

@@ -17,18 +17,17 @@ in
       shellAbbrs =
         let
           root = config.rika.utils.configurationRoot;
-          nixExe = lib.getExe pkgs.nix;
-
-          update = repo: "${nixExe} flake update --flake ${root}/${repo}";
+          update = repo: "nix flake update --flake ${root}/${repo}";
           rebuildCmd =
             if osConfig != null then
               "sudo nixos-rebuild switch --flake ${root}/public"
             else
               "${lib.getExe pkgs.home-manager} switch --flake ${root}/public";
-        in
-        rec {
-          sail = "${lib.getExe pkgs.bash} vendor/bin/sail";
           meh = "${update "private"} && ${rebuildCmd}";
+        in
+        {
+          inherit meh;
+          sail = "${lib.getExe pkgs.bash} vendor/bin/sail";
           yay = "${update "public"} && ${meh}";
         }
         // lib.optionalAttrs config.programs.lazygit.enable {

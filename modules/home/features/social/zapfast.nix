@@ -25,17 +25,17 @@ let
     </fontconfig>
   '';
 
-  zapfast = pkgs.symlinkJoin {
-    name = "zapfast-${pkgs.zapfast.version}";
-    paths = [ pkgs.zapfast ];
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    meta.mainProgram = "zapfast";
-    postBuild = ''
-      rm "$out/bin/zapfast"
-      makeWrapper "${lib.getExe pkgs.zapfast}" "$out/bin/zapfast" \
-        --set FONTCONFIG_FILE "${zapfastFontconfig}" \
-        --prefix PATH : "${lib.makeBinPath [ pkgs.fontconfig.bin ]}"
-    '';
+  zapfast = config.rika.utils.wrapPackage {
+    pkg = pkgs.zapfast;
+    args = [
+      "--set"
+      "FONTCONFIG_FILE"
+      "${zapfastFontconfig}"
+      "--prefix"
+      "PATH"
+      ":"
+      "${lib.makeBinPath [ pkgs.fontconfig.bin ]}"
+    ];
   };
 in
 {

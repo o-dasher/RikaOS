@@ -61,7 +61,7 @@
         enable = true;
         folderNames = [ "/shared/Games" ];
       };
-      bitlocker = lib.mkIf config.rika.utils.hasSecrets {
+      bitlocker = lib.mkIf (config.age.secrets ? bitlocker-hinamizawa-shared) {
         enable = true;
         keyFile = config.age.secrets.bitlocker-hinamizawa-shared.path;
         drives = {

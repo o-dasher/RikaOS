@@ -18,14 +18,12 @@ in
       # eBooks
       foliate = {
         enable = true;
-        package = pkgs.symlinkJoin {
-          name = "foliate-x11";
-          paths = [
-            (pkgs.writeShellScriptBin "foliate" ''
-              export GDK_BACKEND=x11
-              exec ${pkgs.foliate}/bin/foliate "$@"
-            '')
-            pkgs.foliate
+        package = config.rika.utils.wrapPackage {
+          pkg = pkgs.foliate;
+          args = [
+            "--set"
+            "GDK_BACKEND"
+            "x11"
           ];
         };
       };

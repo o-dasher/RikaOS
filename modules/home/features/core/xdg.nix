@@ -20,13 +20,10 @@ in
     xdg = {
       enable = true;
       mime.enable = true;
+      portal.xdgOpenUsePortal = lib.mkIf cfg.portal.enable (lib.mkDefault true);
       autostart = {
         enable = true;
         readOnly = true;
-      };
-      portal = lib.mkIf cfg.portal.enable {
-        enable = true;
-        xdgOpenUsePortal = true;
       };
     };
   };

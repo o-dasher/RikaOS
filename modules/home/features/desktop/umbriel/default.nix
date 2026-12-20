@@ -67,7 +67,7 @@ in
 
     xdg = {
       portal = {
-        enable = true;
+        enable = config.features.core.xdg.portal.enable;
         extraPortals = with pkgs; [
           xdg-desktop-portal-umbriel
           xdg-desktop-portal-gtk
