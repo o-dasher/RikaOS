@@ -7,9 +7,11 @@ in
   flake.aspects.users._.satoko = {
     includes = with aspects; [
       cli._.ghostty
-      desktop
+
       desktop._.umbriel
+
       gaming._.mangohud
+
       utilities._.trash
     ];
 

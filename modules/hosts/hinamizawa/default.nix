@@ -18,22 +18,29 @@ in
       boot._.eac
       boot._.hibernation
       boot._.limine._.tpm2
+
       core._.nix._.build-limits
+
       desktop
       desktop._.noctalia
+
       filesystem._.bitlocker
       filesystem._.shared-folders
       filesystem._.steam-library
+
       gaming
+
       hardware._.amdgpu
-      networking
+
       networking._.cloudflare._.dns
       networking._.cloudflare._.warp
       networking._.openssh
       networking._.privacy-ipv6
       networking._.vpn
+
       services._.openrgb
       services._.transmission
+
       virtualization
     ];
 

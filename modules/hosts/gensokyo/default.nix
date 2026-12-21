@@ -14,11 +14,13 @@ in
     includes = with aspects; [
       desktop
       desktop._.noctalia
+
       hardware._.laptop
-      networking
+
       networking._.cloudflare._.dns
       networking._.openssh
       networking._.privacy-ipv6
+
       virtualization
     ];
 

@@ -19,7 +19,10 @@ in
       };
 
     desktop._.umbriel = {
-      includes = [ aspects.desktop._.wayland ];
+      includes = [
+        aspects.desktop
+        aspects.desktop._.wayland
+      ];
 
       homeManager =
         {

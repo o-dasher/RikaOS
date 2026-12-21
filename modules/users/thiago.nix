@@ -7,10 +7,13 @@ in
   flake.aspects.users._.thiago = {
     includes = with aspects; [
       browser
-      desktop
+
       desktop._.umbriel
+
       development
+
       editors._.zed
+
       utilities
       utilities._.nemo
       utilities._.study
