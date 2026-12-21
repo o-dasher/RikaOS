@@ -36,6 +36,13 @@
           user.default = lib.findFirst (n: config.users.users.${n}.isNormalUser) null (
             builtins.attrNames config.users.users
           );
+          clock = {
+            enabled = true;
+            time_format = "%H:%M";
+            date_format = "%A, %d/%m";
+            time_font_size = 72;
+            date_font_size = 22;
+          };
         }
         // lib.optionalAttrs config.stylix.enable {
           appearance = {
