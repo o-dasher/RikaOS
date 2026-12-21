@@ -28,7 +28,9 @@ in
       filesystem._.shared-folders
       filesystem._.steam-library
 
-      gaming
+      gaming._.gamemode
+      gaming._.gamescope
+      gaming._.steam
 
       hardware._.amdgpu
 

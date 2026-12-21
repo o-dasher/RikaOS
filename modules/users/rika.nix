@@ -6,28 +6,46 @@ in
 {
   flake.aspects.users._.rika = {
     includes = with aspects; [
-      browser
+      ai
+
+      browser._.brave
+      browser._.librewolf
+
+      cli._.fish
+      cli._.ghostty
+      cli._.hyfetch
+
+      core._.secrets._.development
 
       desktop._.umbriel
 
-      development
+      development._.direnv
+      development._.git
 
       editors._.jetbrains._.android-studio
       editors._.jetbrains._.clion
       editors._.jetbrains._.datagrip
       editors._.jetbrains._.rider
+      editors._.neovim._.neovide
       editors._.zed
 
-      gaming
+      gaming._.heroic
+      gaming._.mangohud
       gaming._.minecraft
+      gaming._.steam
 
-      multimedia
+      multimedia._.melba
 
+      services._.gnome-keyring
       services._.openrgb
 
-      social
+      social._.discord
+      social._.element
+      social._.email
+      social._.fluxer
+      social._.signal
+      social._.zapfast
 
-      utilities
       utilities._.nemo
       utilities._.study
       utilities._.trash

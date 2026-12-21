@@ -1,29 +1,37 @@
+{ config, ... }:
+let
+  inherit (config.flake) aspects;
+in
 {
-  flake.aspects.development._.direnv.homeManager =
-    { config, lib, ... }:
-    {
-      programs.direnv = {
-        enable = true;
-        nix-direnv.enable = true;
-      };
+  flake.aspects.development._.direnv = {
+    includes = [ aspects.development ];
 
-      systemd.user = {
-        services.direnv-prune = {
-          Unit.Description = "Prune dead direnv environments";
-          Service = {
-            Type = "oneshot";
-            ExecStart = "${lib.getExe config.programs.direnv.package} prune";
-          };
+    homeManager =
+      { config, lib, ... }:
+      {
+        programs.direnv = {
+          enable = true;
+          nix-direnv.enable = true;
         };
 
-        timers.direnv-prune = {
-          Unit.Description = "Scheduled cleanup of dead direnv environments";
-          Timer = {
-            OnCalendar = "weekly";
-            Persistent = true;
+        systemd.user = {
+          services.direnv-prune = {
+            Unit.Description = "Prune dead direnv environments";
+            Service = {
+              Type = "oneshot";
+              ExecStart = "${lib.getExe config.programs.direnv.package} prune";
+            };
           };
-          Install.WantedBy = [ "timers.target" ];
+
+          timers.direnv-prune = {
+            Unit.Description = "Scheduled cleanup of dead direnv environments";
+            Timer = {
+              OnCalendar = "weekly";
+              Persistent = true;
+            };
+            Install.WantedBy = [ "timers.target" ];
+          };
         };
       };
-    };
+  };
 }

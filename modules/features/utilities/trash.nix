@@ -1,29 +1,37 @@
+{ config, ... }:
+let
+  inherit (config.flake) aspects;
+in
 {
-  flake.aspects.utilities._.trash.homeManager =
-    { pkgs, ... }:
-    {
-      home = {
-        packages = [ pkgs.trash-cli ];
-        shellAliases.rm = "trash-put";
-      };
+  flake.aspects.utilities._.trash = {
+    includes = [ aspects.utilities ];
 
-      systemd.user = {
-        services.trash-cleanup = {
-          Unit.Description = "Cleanup old Trash files";
-          Service = {
-            Type = "oneshot";
-            ExecStart = "${pkgs.trash-cli}/bin/trash-empty 16";
-          };
+    homeManager =
+      { pkgs, ... }:
+      {
+        home = {
+          packages = [ pkgs.trash-cli ];
+          shellAliases.rm = "trash-put";
         };
 
-        timers.trash-cleanup = {
-          Unit.Description = "Scheduled Trash cleanup";
-          Timer = {
-            OnCalendar = "daily";
-            Persistent = true;
+        systemd.user = {
+          services.trash-cleanup = {
+            Unit.Description = "Cleanup old Trash files";
+            Service = {
+              Type = "oneshot";
+              ExecStart = "${pkgs.trash-cli}/bin/trash-empty 16";
+            };
           };
-          Install.WantedBy = [ "timers.target" ];
+
+          timers.trash-cleanup = {
+            Unit.Description = "Scheduled Trash cleanup";
+            Timer = {
+              OnCalendar = "daily";
+              Persistent = true;
+            };
+            Install.WantedBy = [ "timers.target" ];
+          };
         };
       };
-    };
+  };
 }

@@ -1,7 +1,3 @@
-{ config, ... }:
-let
-  inherit (config.flake) aspects;
-in
 {
   flake-file.inputs.nix-gaming = {
     url = "github:fufexan/nix-gaming";
@@ -14,45 +10,49 @@ in
   };
 
   flake.aspects.gaming = {
-    includes = with aspects.gaming._; [
-      gamemode
-      gamescope
-      heroic
-      mangohud
-      steam
-    ];
+    nixos = {
+      key = "rika.gaming.nixos";
+      imports = [
+        (
+          { pkgs, ... }:
+          {
+            boot = {
+              kernelModules = [ "ntsync" ];
+              zswap.enable = true;
+            };
 
-    nixos =
-      { pkgs, ... }:
-      {
-        boot = {
-          kernelModules = [ "ntsync" ];
-          zswap.enable = true;
-        };
+            hardware = {
+              uinput.enable = true;
+              opentabletdriver = {
+                enable = true;
+                daemon.enable = true;
+              };
+            };
 
-        hardware = {
-          uinput.enable = true;
-          opentabletdriver = {
-            enable = true;
-            daemon.enable = true;
-          };
-        };
+            services.ananicy = {
+              enable = true;
+              package = pkgs.ananicy-cpp;
+              rulesProvider = pkgs.ananicy-rules-cachyos;
+            };
+          }
+        )
+      ];
+    };
 
-        services.ananicy = {
-          enable = true;
-          package = pkgs.ananicy-cpp;
-          rulesProvider = pkgs.ananicy-rules-cachyos;
-        };
-      };
-
-    homeManager =
-      { pkgs, ... }:
-      {
-        home.packages = with pkgs; [
-          goverlay
-          parsec-bin
-          vulkan-tools
-        ];
-      };
+    homeManager = {
+      key = "rika.gaming.home";
+      imports = [
+        (
+          { pkgs, ... }:
+          {
+            home.packages = with pkgs; [
+              goverlay
+              parsec-bin
+              vulkan-tools
+            ];
+          }
+        )
+      ];
+    };
   };
 }

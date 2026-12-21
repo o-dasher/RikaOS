@@ -6,15 +6,27 @@ in
 {
   flake.aspects.users._.thiago = {
     includes = with aspects; [
-      browser
+      ai
+
+      browser._.brave
+      browser._.librewolf
+
+      cli._.fish
+      cli._.ghostty
+      cli._.hyfetch
+
+      core._.secrets._.development
 
       desktop._.umbriel
 
-      development
+      development._.direnv
+      development._.git
 
+      editors._.neovim._.neovide
       editors._.zed
 
-      utilities
+      services._.gnome-keyring
+
       utilities._.nemo
       utilities._.study
       utilities._.trash

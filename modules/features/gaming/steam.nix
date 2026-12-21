@@ -1,5 +1,11 @@
+{ config, ... }:
+let
+  inherit (config.flake) aspects;
+in
 {
   flake.aspects.gaming._.steam = {
+    includes = [ aspects.gaming ];
+
     nixos =
       { pkgs, ... }:
       {
