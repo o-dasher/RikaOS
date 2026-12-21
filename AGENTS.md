@@ -2,11 +2,11 @@
 
 ## Project Overview
 
-**RikaOS** is a NixOS and Home Manager configuration repository built with the **Dendritic Nix** pattern (`flake-parts`, `denful/import-tree`, and `denful/flake-file`) and evaluated using **Lix** (the modern Nix implementation). It manages system configurations, dotfiles, themes via Stylix, and secrets via a two-tier Agenix architecture.
+**RikaOS** is a NixOS and Home Manager configuration repository built with the **Dendritic Nix** pattern (`flake-parts`, `denful/import-tree`, `denful/flake-file`, and `denful/flake-aspects`) and evaluated using **Lix** (the modern Nix implementation). It manages system configurations, dotfiles, themes via Stylix, and secrets via a two-tier Agenix architecture.
 
 Key components:
 - **Dendritic Flake & Lix**: Every `.nix` file under `modules/` (excluding `/_`-prefixed helpers such as `_hardware.nix`) is an auto-discovered `flake-parts` module loaded by `denful/import-tree`. `flake.nix` is auto-generated from module-declared `flake-file.inputs` via `denful/flake-file` (`nix run .#write-flake`). Evaluated with Lix (`pkgs.lixPackageSets.stable`) across all systems.
-- **Vertical Feature Modules**: Instead of splitting files horizontally into NixOS vs. Home Manager directories, features under `modules/features/` co-locate their NixOS (`flake.modules.nixos.*`), Home Manager (`flake.modules.homeManager.*`), generic (`flake.modules.generic.*`), and flake input (`flake-file.inputs.*`) definitions in one place.
+- **Hierarchical Aspects (`denful/flake-aspects`)**: Instead of flat module namespaces or horizontal NixOS vs. Home Manager splits, features under `modules/features/<domain>/` co-locate their NixOS, Home Manager, cross-class providers, and `flake-file.inputs` under nested `flake.aspects.<domain>` (in `<domain>/default.nix`) and `flake.aspects.<domain>._.<feature>` (in `<domain>/<feature>.nix`), composed via `includes` and automatically transposed into `flake.modules`.
 - **Umbriel Compositor**: Desktop compositor managed via declarative TOML (`dotfiles/umbriel/config.toml`) and dynamic Home Manager rules (`modules/features/desktop/umbriel.nix` + per-app `rika.umbriel.windowRules`).
 - **Neovim via `mnw`**: Declarative Neovim wrapper (`flakes/neovim`) with out-of-store Lua configurations for rapid development and testing.
 - **Two-tier Repository Model**: The public repository (`/shared/.config/public`) is open-source and self-contained; sensitive Agenix secrets and deployment keys live in the private repository (`/shared/.config/private`).
@@ -67,7 +67,7 @@ git add <modified-files>
 nix flake check --no-build
 ```
 
-*(Note: Warnings about unknown flake outputs `'modules'`, `'colmena'`, and `'homeModules'` are expected and harmless, as `flake-parts`, Colmena, and Home Manager use custom flake output schemas).*
+*(Note: Warnings about unknown flake outputs `'modules'`, `'aspects'`, `'colmena'`, and `'homeModules'` are expected and harmless, as `flake-parts`, `flake-aspects`, Colmena, and Home Manager use custom flake output schemas).*
 
 To verify building a specific host system toplevel:
 ```bash
@@ -133,8 +133,8 @@ Available user targets:
 ├── flake.lock                 # Pinned input locks
 ├── modules/                   # Dendritic tree auto-imported by denful/import-tree (/_ paths ignored)
 │   ├── flake/                 # Flake-level plumbing
-│   │   ├── dendritic.nix      # flake-file dendritic setup, systems, home-manager flakeModule
-│   │   ├── meta.nix           # Shared options (rika.{assets,dotfiles,flakes,caches,sshKeys,modules}) & generic rika-utils
+│   │   ├── dendritic.nix      # flake-file dendritic setup, flake-aspects, systems, home-manager flakeModule
+│   │   ├── meta.nix           # Shared options (rika.{assets,dotfiles,flakes,caches,sshKeys}) & core._.utils provider
 │   │   ├── nixpkgs.nix        # Per-system nixpkgs instantiation (Lix stable + CachyOS kernel overlays)
 │   │   ├── devshell.nix       # Formatter, pre-commit hooks, LSP devShell
 │   │   └── hosts.nix          # Host inventory schema generating nixosConfigurations & homeConfigurations
@@ -180,15 +180,15 @@ Available user targets:
 
 ## Coding Conventions & Key Patterns
 
-- **Dendritic Auto-Discovery & `_`-Prefixed Exclusions**: Every `.nix` file under `modules/` is automatically imported as a `flake-parts` module by `denful/import-tree` — drop a new feature, host, or user file in place without manual barrel imports. Any non-flake-parts `.nix` file living inside `modules/` (such as `nixos-generate-config` hardware scans) must start with `_` (e.g., `_hardware.nix`) so `import-tree` ignores it and its owning module imports it explicitly.
-- **Publishing & Composing `flake.modules`**: Declare reusable system, user, and shared modules under `flake.modules.{nixos,homeManager,generic}.<name>`. When importing those modules internally inside other dendritic modules, hosts, or users, always import through `config.rika.modules.<class>.<name>` (defined in `modules/flake/meta.nix`), which attaches stable module `key` attributes so diamond imports deduplicate cleanly.
-- **Avoid `config` Shadowing in Dendritic Files**: Bind flake-level options at the top of a dendritic file (e.g., `inherit (config) rika; inherit (rika) modules;`) before entering inner NixOS/Home Manager deferred modules (`{ config, lib, pkgs, ... }:`) so outer flake-parts `config` and inner module `config` never shadow each other.
+- **Dendritic Auto-Discovery & `default.nix` Naming**: Every `.nix` file under `modules/` is automatically imported as a `flake-parts` module by `denful/import-tree` — drop a new feature, host, or user file in place without manual barrel imports. Name the primary entry file of each domain directory `default.nix` (e.g. `modules/features/gaming/default.nix`, not `gaming/gaming.nix`). Any non-flake-parts `.nix` file living inside `modules/` (such as `nixos-generate-config` hardware scans) must start with `_` (e.g., `_hardware.nix`) so `import-tree` ignores it and its owning module imports it explicitly.
+- **Hierarchical Aspect Composition (`denful/flake-aspects`)**: Organize features into nested aspects matching the directory tree (`flake.aspects.<domain>` for `<domain>/default.nix`, `flake.aspects.<domain>._.<feature>` for `<domain>/<feature>.nix`, plus `flake.aspects.hosts._.<host>` and `flake.aspects.users._.<user>`). Compose aspects via `includes = with aspects; [ ... ];`. On any shared dependency aspect that may be reached through diamond `includes`, attach a stable `key = "rika.<domain>.<name>";` on its NixOS/HM module so `evalModules` deduplicates it cleanly.
+- **Avoid `config` Shadowing in Dendritic Files**: Bind flake-level options at the top of a dendritic file (e.g., `inherit (config) rika; inherit (config.flake) aspects;`) before entering inner NixOS/Home Manager deferred modules (`{ config, lib, pkgs, ... }:`) so outer flake-parts `config` and inner module `config` never shadow each other.
 - **Co-Locate Flake Inputs with Features**: Declare feature-specific inputs using `flake-file.inputs.<name>` inside the module that owns that feature (for example, `nixcord` in `modules/features/social/discord.nix`, `stylix` in `modules/features/desktop/theme.nix`), then run `nix run .#write-flake` to regenerate `flake.nix`.
 - **Shared Paths & Metadata via `config.rika`**: Reference repository directories via Nix path options `config.rika.assets`, `config.rika.dotfiles`, and `config.rika.flakes` (e.g., `rika.assets + "/Wallpapers/lain.jpg"`) instead of fragile `../../../../` relative paths. Share cross-module flake constants via `config.rika.{caches,sshKeys,idleTimers,configurationRoot}` rather than ad-hoc `extraSpecialArgs`.
 - **Umbriel Compositor & Per-App Rules**: Umbriel is configured via TOML (`dotfiles/umbriel/config.toml`) and `modules/features/desktop/umbriel.nix`. Application modules contribute their own window rules via `rika.umbriel.windowRules` (using `lib.mkOrder` where deterministic rule ordering matters) instead of centralizing app conditionals inside `umbriel.nix`.
 - **Autostart Apps via Attributes**: Always use `config.rika.utils.mkAutostartApp` with `xdg.autostart.entries` to configure application autostarts within their feature modules rather than creating ad-hoc shell loops or wrapper scripts.
 - **Direct XDG Config Links**: Link static dotfiles directly via `xdg.configFile."<target>".source = rika.dotfiles + "/...";` rather than wrapper helpers.
-- **Stylix Theming**: Theme palettes and NixOS/Home Manager targets are unified in `modules/features/desktop/theme.nix` (`flake.modules.{generic,nixos,homeManager}.theme`).
+- **Stylix Theming**: Theme palettes and NixOS/Home Manager targets are unified in `modules/features/desktop/theme.nix` (`flake.aspects.desktop._.theme`).
 - **Strictly Type All Custom Options**: Never use untyped escape hatches (`lib.types.anything`, `lib.types.raw`, `lib.types.unspecified`, or bare `lib.types.attrs`) for custom Nix options. Match the option's actual interface using format types (e.g. `(pkgs.formats.toml { }).type`), `lib.types.submodule` for owned structured schemas, `lib.types.deferredModule` for NixOS/HM modules, `lib.types.pkgs` / `lib.types.package` for packages, and `lib.types.functionTo` for helpers.
 - **Flatten Single-Child Attribute Paths**: Avoid introducing nested attribute set blocks when defining only a single child attribute under a namespace. Collapse lone nested attributes into dotted notation (e.g. `services.openssh.enable = true;`). Reserve braced attribute set blocks (`{ ... }`) strictly for scopes containing two or more sibling keys sharing the same prefix.
   ```nix

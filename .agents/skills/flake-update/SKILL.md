@@ -11,7 +11,7 @@ description: >-
 
 # Flake Update & Automated Breakage Resolution
 
-This skill guides long-running, autonomous updates of Nix Flake inputs across multi-host NixOS systems and Home Manager user environments in RikaOS's dendritic layout (`flake-parts`, `denful/import-tree`, and `denful/flake-file`). It enforces a goal-oriented workflow (`/goal`) that systematically isolates and repairs upstream breakages, evaluates channel fallbacks following a strict freshness priority, prunes redundant flake inputs, and only concludes once every host system and user generation evaluates and compiles cleanly.
+This skill guides long-running, autonomous updates of Nix Flake inputs across multi-host NixOS systems and Home Manager user environments in RikaOS's dendritic layout (`flake-parts`, `denful/import-tree`, `denful/flake-file`, and `denful/flake-aspects`). It enforces a goal-oriented workflow (`/goal`) that systematically isolates and repairs upstream breakages, evaluates channel fallbacks following a strict freshness priority, prunes redundant flake inputs, and only concludes once every host system and user generation evaluates and compiles cleanly.
 
 ---
 

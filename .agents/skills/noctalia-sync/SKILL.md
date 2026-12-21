@@ -8,7 +8,7 @@ description: >-
 
 # Noctalia Imperative-to-Declarative Sync
 
-Use this workflow to sync settings changed imperatively in the Noctalia Settings GUI into `flake.modules.homeManager.noctalia` inside [`modules/features/desktop/noctalia.nix`](file:///shared/.config/public/modules/features/desktop/noctalia.nix).
+Use this workflow to sync settings changed imperatively in the Noctalia Settings GUI into `flake.aspects.desktop._.noctalia.homeManager` inside [`modules/features/desktop/noctalia.nix`](file:///shared/.config/public/modules/features/desktop/noctalia.nix).
 
 ## Workflow
 
@@ -23,7 +23,7 @@ Before making any edits, back up `~/.local/state/noctalia/settings.toml` (if pre
 
 ### 3. Sync Settings into `noctalia.nix`
 
-Compare `~/Downloads/noctalia-config.toml` (and `~/.local/state/noctalia/settings.toml`) against [`modules/features/desktop/noctalia.nix`](file:///shared/.config/public/modules/features/desktop/noctalia.nix) and update `programs.noctalia.settings` inside `flake.modules.homeManager.noctalia`:
+Compare `~/Downloads/noctalia-config.toml` (and `~/.local/state/noctalia/settings.toml`) against [`modules/features/desktop/noctalia.nix`](file:///shared/.config/public/modules/features/desktop/noctalia.nix) and update `programs.noctalia.settings` inside `flake.aspects.desktop._.noctalia.homeManager`:
 
 - **Preserve Nix abstractions and host conditionals**:
   - Replace float-serialized Stylix desktop opacity (`0.59999999999999998` / `0.60000002384185791`) with `config.stylix.opacity.desktop`.

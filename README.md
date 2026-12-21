@@ -1,10 +1,10 @@
 # RikaOS
 
-Personal NixOS and Home Manager configurations for my desktop and laptop, structured with the **Dendritic Nix** pattern (`flake-parts`, `denful/import-tree`, and `denful/flake-file`) and evaluated with **Lix**.
+Personal NixOS and Home Manager configurations for my desktop and laptop, structured with the **Dendritic Nix** pattern (`flake-parts`, `denful/import-tree`, `denful/flake-file`, and `denful/flake-aspects`) and evaluated with **Lix**.
 
 ## Overview
 
-- **Architecture**: Dendritic flake layout where every `.nix` file under `modules/` is an auto-discovered `flake-parts` module grouped vertically by domain (`modules/flake/`, `modules/features/`, `modules/hosts/`, `modules/users/`). Feature modules co-locate their NixOS, Home Manager, generic modules, and `flake-file.inputs`.
+- **Architecture**: Dendritic flake layout where every `.nix` file under `modules/` is an auto-discovered `flake-parts` module organized into nested domain aspects (`flake.aspects.<domain>._.<feature>`) across `modules/flake/`, `modules/features/`, `modules/hosts/`, and `modules/users/`. Feature modules co-locate their NixOS, Home Manager, cross-class providers, and `flake-file.inputs`.
 - **Nix implementation**: Evaluated using [Lix](https://lix.systems).
 - **Desktop**: [Umbriel](https://noctalia.dev) configured with TOML (`dotfiles/umbriel/config.toml`) and per-app Home Manager window rules (`rika.umbriel.windowRules`).
 - **Terminal & Shell**: [Ghostty](https://ghostty.org/) with [Fish](https://fishshell.com/) and [Starship](https://starship.rs/).
@@ -46,7 +46,7 @@ nix build .#homeConfigurations."username@hostname".activationPackage
 
 ### Easy Anti-Cheat (Fortnite) Setup on a New Machine
 
-Hosts importing `modules.nixos.eac` (such as `hinamizawa`, via `modules/features/boot/eac.nix`) use [`xddxdd/nix-cachyos-kernel`](https://github.com/xddxdd/nix-cachyos-kernel/blob/release/docs/eac.md) (`nixosModules.cachyos-eac` inside `specialisation.eac` and `nixosModules.epic-eac`) to deploy CachyOS's pre-signed `linux-cachyos-eac` kernel and `systemd-boot` alongside Limine.
+Hosts including `aspects.boot._.eac` (such as `hinamizawa`, via `modules/features/boot/eac.nix`) use [`xddxdd/nix-cachyos-kernel`](https://github.com/xddxdd/nix-cachyos-kernel/blob/release/docs/eac.md) (`nixosModules.cachyos-eac` inside `specialisation.eac` and `nixosModules.epic-eac`) to deploy CachyOS's pre-signed `linux-cachyos-eac` kernel and `systemd-boot` alongside Limine.
 
 **Prerequisites in UEFI:** Secure Boot enabled (with your existing `sbctl` + Microsoft keys plus the official CachyOS EAC CA added to UEFI `db` per the [CachyOS Secure Boot guide](https://wiki.cachyos.org/configuration/easy_anti_cheat/#if-you-already-use-secure-boot); keep your LUKS passphrase / Windows BitLocker recovery key handy), TPM 2.0 (AMD fTPM / Intel PTT), and IOMMU (AMD-Vi / Intel VT-d).
 
@@ -104,7 +104,7 @@ Hosts importing `modules.nixos.eac` (such as `hinamizawa`, via `modules/features
 |---|---|
 | `flake.nix` | Auto-generated minimal dendritic entry point managed by `denful/flake-file`. |
 | `modules/flake/` | Flake-level plumbing (`dendritic.nix`, `meta.nix`, `nixpkgs.nix`, `devshell.nix`, `hosts.nix`). |
-| `modules/features/` | Vertical, domain-grouped dendritic feature modules (`flake.modules.{nixos,homeManager,generic}` + `flake-file.inputs`). |
+| `modules/features/` | Vertical, domain-grouped dendritic aspects (`flake.aspects.<domain>._.<feature>` + `flake-file.inputs`). |
 | `modules/hosts/` | Machine definitions (`hinamizawa`, `gensokyo`) and `_hardware.nix` scans ignored by `import-tree`. |
 | `modules/users/` | Co-located user definitions combining NixOS accounts and Home Manager environments (`rika`, `satoko`, `thiago`). |
 | `dotfiles/` | Configuration files (Umbriel setup, Neovim, IdeaVim, Zed). |
