@@ -27,15 +27,26 @@ in
       {
         config,
         lib,
+        pkgs,
         osConfig ? null,
         ...
       }:
+      let
+        openrgb-autostart = pkgs.writeShellApplication {
+          name = "openrgb-autostart";
+          runtimeInputs = [ pkgs.util-linux ];
+          text = ''
+            exec flock -n -F -E 0 "''${XDG_RUNTIME_DIR:-/tmp}/openrgb-autostart.lock" \
+              ${lib.getExe osConfig.services.hardware.openrgb.package} --startminimized
+          '';
+        };
+      in
       {
         xdg.autostart.entries =
           lib.optionals (osConfig != null && osConfig.services.hardware.openrgb.enable)
             [
               (config.rika.utils.mkAutostartApp {
-                pkg = osConfig.services.hardware.openrgb.package;
+                pkg = openrgb-autostart;
               })
             ];
       };
