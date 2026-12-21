@@ -1,10 +1,10 @@
 { config, ... }:
 let
-  inherit (config.rika) modules;
+  inherit (config.flake) aspects;
 in
 {
-  flake.modules.homeManager.browser.imports = [
-    modules.homeManager.brave
-    modules.homeManager.librewolf
+  flake.aspects.browser.includes = [
+    aspects.browser._.brave
+    aspects.browser._.librewolf
   ];
 }

@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.openssh =
+  flake.aspects.networking._.openssh.nixos =
     { lib, ... }:
     {
       services.openssh = {

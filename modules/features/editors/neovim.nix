@@ -1,32 +1,40 @@
 { config, inputs, ... }:
 let
   inherit (config) rika;
-  inherit (rika) modules;
+  inherit (config.flake) aspects;
 in
 {
   flake-file.inputs.mnw.url = "github:Gerg-L/mnw";
 
-  flake.modules.homeManager = {
-    neovim =
-      { pkgs, ... }:
-      {
-        programs.lazygit.enable = true;
+  flake.aspects.editors._.neovim = {
+    homeManager = {
+      key = "rika.editors.neovim";
+      imports = [
+        (
+          { pkgs, ... }:
+          {
+            programs.lazygit.enable = true;
 
-        home.packages = [
-          (import (rika.flakes + "/neovim/package.nix") {
-            inherit (inputs) mnw;
-            inherit pkgs;
-          })
-        ];
-      };
+            home.packages = [
+              (import (rika.flakes + "/neovim/package.nix") {
+                inherit (inputs) mnw;
+                inherit pkgs;
+              })
+            ];
+          }
+        )
+      ];
+    };
 
-    neovide =
-      { pkgs, ... }:
-      {
-        imports = [ modules.homeManager.neovim ];
+    _.neovide = {
+      includes = [ aspects.editors._.neovim ];
 
-        programs.neovide.enable = true;
-        home.packages = [ pkgs.source-code-pro ];
-      };
+      homeManager =
+        { pkgs, ... }:
+        {
+          programs.neovide.enable = true;
+          home.packages = [ pkgs.source-code-pro ];
+        };
+    };
   };
 }

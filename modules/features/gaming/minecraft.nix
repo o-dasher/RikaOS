@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.minecraft =
+  flake.aspects.gaming._.minecraft.homeManager =
     { pkgs, ... }:
     {
       programs.prismlauncher = {

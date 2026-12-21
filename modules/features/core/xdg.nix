@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.xdg =
+  flake.aspects.core._.xdg.homeManager =
     { lib, ... }:
     {
       xdg = {

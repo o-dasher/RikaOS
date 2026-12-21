@@ -1,41 +1,54 @@
 { config, ... }:
 let
   inherit (config) rika;
-  inherit (rika) modules;
+  inherit (config.flake) aspects;
 in
 {
-  flake.modules.homeManager = {
-    jetbrains.xdg.configFile."ideavim/ideavimrc".source = rika.dotfiles + "/ideavim/ideavimrc";
+  flake.aspects.editors._.jetbrains = {
+    homeManager = {
+      key = "rika.editors.jetbrains";
+      xdg.configFile."ideavim/ideavimrc".source = rika.dotfiles + "/ideavim/ideavimrc";
+    };
 
-    datagrip =
-      { pkgs, ... }:
-      {
-        imports = [ modules.homeManager.jetbrains ];
-        home.packages = [ pkgs.datagrip ];
+    _ = {
+      datagrip = {
+        includes = [ aspects.editors._.jetbrains ];
+        homeManager =
+          { pkgs, ... }:
+          {
+            home.packages = [ pkgs.datagrip ];
+          };
       };
 
-    rider =
-      { pkgs, ... }:
-      {
-        imports = [ modules.homeManager.jetbrains ];
-        home.packages = [ pkgs.rider ];
+      rider = {
+        includes = [ aspects.editors._.jetbrains ];
+        homeManager =
+          { pkgs, ... }:
+          {
+            home.packages = [ pkgs.rider ];
+          };
       };
 
-    clion =
-      { pkgs, ... }:
-      {
-        imports = [ modules.homeManager.jetbrains ];
-        home.packages = [ pkgs.clion ];
+      clion = {
+        includes = [ aspects.editors._.jetbrains ];
+        homeManager =
+          { pkgs, ... }:
+          {
+            home.packages = [ pkgs.clion ];
+          };
       };
 
-    android-studio =
-      { pkgs, ... }:
-      {
-        imports = [ modules.homeManager.jetbrains ];
-        home.packages = with pkgs; [
-          android-tools
-          android-studio
-        ];
+      android-studio = {
+        includes = [ aspects.editors._.jetbrains ];
+        homeManager =
+          { pkgs, ... }:
+          {
+            home.packages = with pkgs; [
+              android-tools
+              android-studio
+            ];
+          };
       };
+    };
   };
 }

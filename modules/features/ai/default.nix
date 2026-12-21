@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.ai =
+  flake.aspects.ai.homeManager =
     { lib, pkgs, ... }:
     let
       browserMcp = lib.getExe pkgs.playwright-mcp;

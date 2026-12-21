@@ -1,14 +1,14 @@
 { config, ... }:
 let
-  inherit (config.rika) modules;
+  inherit (config.flake) aspects;
 in
 {
-  flake.modules.homeManager.social.imports = [
-    modules.homeManager.discord
-    modules.homeManager.element
-    modules.homeManager.email
-    modules.homeManager.fluxer
-    modules.homeManager.signal
-    modules.homeManager.zapfast
+  flake.aspects.social.includes = with aspects.social._; [
+    discord
+    element
+    email
+    fluxer
+    signal
+    zapfast
   ];
 }

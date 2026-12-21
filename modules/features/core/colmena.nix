@@ -32,7 +32,7 @@ in
       };
     }) rika.hosts;
 
-    modules.nixos.colmena =
+    aspects.core._.colmena.nixos =
       { pkgs, ... }:
       {
         users = {

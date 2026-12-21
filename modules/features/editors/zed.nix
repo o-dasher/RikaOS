@@ -3,7 +3,7 @@ let
   inherit (config) rika;
 in
 {
-  flake.modules.homeManager.zed =
+  flake.aspects.editors._.zed.homeManager =
     { lib, ... }:
     {
       xdg.configFile."zed/keymap.json".source = rika.dotfiles + "/zed/keymap.json";

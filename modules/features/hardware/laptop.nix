@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.laptop =
+  flake.aspects.hardware._.laptop.nixos =
     { pkgs, ... }:
     {
       rika.hardware.laptop = true;

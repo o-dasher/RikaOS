@@ -3,7 +3,7 @@ let
   inherit (config) rika;
 in
 {
-  flake.modules.homeManager.fish =
+  flake.aspects.cli._.fish.homeManager =
     {
       config,
       lib,

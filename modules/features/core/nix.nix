@@ -3,61 +3,46 @@ let
   inherit (config) rika;
 in
 {
-  flake.modules = {
-    nixos = {
-      nix =
-        {
-          config,
-          lib,
-          pkgs,
-          ...
-        }:
-        {
-          nix = {
-            package = lib.mkDefault pkgs.lixPackageSets.stable.lix;
-            extraOptions = config.rika.utils.nixAccessTokens;
-            optimise = {
-              automatic = true;
-              dates = [ "weekly" ];
-            };
-            settings = {
-              auto-optimise-store = true;
-              min-free = 8 * 1024 * 1024 * 1024; # 8 GiB
-              max-free = 32 * 1024 * 1024 * 1024; # 32 GiB
-              trusted-users = [ "@wheel" ];
-              experimental-features = [
-                "flakes"
-                "nix-command"
-              ];
-            }
-            // rika.caches;
-          };
-
-          programs.nh = {
-            enable = true;
-            flake = "${config.rika.utils.configurationRoot}/private";
-            clean = {
-              enable = true;
-              extraArgs = "--keep 3";
-            };
-          };
-        };
-
-      nix-build-limits = {
+  flake.aspects.core._.nix = {
+    nixos =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
         nix = {
-          daemonCPUSchedPolicy = "idle";
-          daemonIOSchedClass = "idle";
+          package = lib.mkDefault pkgs.lixPackageSets.stable.lix;
+          extraOptions = config.rika.utils.nixAccessTokens;
+          optimise = {
+            automatic = true;
+            dates = [ "weekly" ];
+          };
+          settings = {
+            auto-optimise-store = true;
+            min-free = 8 * 1024 * 1024 * 1024; # 8 GiB
+            max-free = 32 * 1024 * 1024 * 1024; # 32 GiB
+            trusted-users = [ "@wheel" ];
+            experimental-features = [
+              "flakes"
+              "nix-command"
+            ];
+          }
+          // rika.caches;
         };
 
-        systemd.services.nix-daemon.serviceConfig = {
-          CPUWeight = 10;
-          IOWeight = 10;
-          OOMScoreAdjust = 500;
+        programs.nh = {
+          enable = true;
+          flake = "${config.rika.utils.configurationRoot}/private";
+          clean = {
+            enable = true;
+            extraArgs = "--keep 3";
+          };
         };
       };
-    };
 
-    homeManager.nix =
+    homeManager =
       {
         config,
         lib,
@@ -93,5 +78,18 @@ in
           };
         })
       ];
+
+    _.build-limits.nixos = {
+      nix = {
+        daemonCPUSchedPolicy = "idle";
+        daemonIOSchedClass = "idle";
+      };
+
+      systemd.services.nix-daemon.serviceConfig = {
+        CPUWeight = 10;
+        IOWeight = 10;
+        OOMScoreAdjust = 500;
+      };
+    };
   };
 }

@@ -1,6 +1,6 @@
 { config, ... }:
 let
-  inherit (config.rika) modules;
+  inherit (config.flake) aspects;
 in
 {
   flake-file.inputs.nix-gaming = {
@@ -13,8 +13,13 @@ in
     };
   };
 
-  flake.modules = {
-    nixos.gaming =
+  flake.aspects.gaming = {
+    includes = [
+      aspects.gaming._.heroic
+      aspects.gaming._.mangohud
+    ];
+
+    nixos =
       {
         config,
         lib,
@@ -105,7 +110,7 @@ in
         };
       };
 
-    homeManager.gaming =
+    homeManager =
       {
         config,
         pkgs,
@@ -116,11 +121,6 @@ in
         steamPackage = if osConfig != null then osConfig.programs.steam.package else pkgs.steam;
       in
       {
-        imports = [
-          modules.homeManager.heroic
-          modules.homeManager.mangohud
-        ];
-
         home.packages = with pkgs; [
           goverlay
           parsec-bin

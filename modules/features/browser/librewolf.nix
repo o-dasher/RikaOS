@@ -1,5 +1,6 @@
 {
-  flake.modules.homeManager.librewolf = {
+  flake.aspects.browser._.librewolf.homeManager = {
+    key = "rika.browser.librewolf";
     programs.librewolf = {
       enable = true;
       settings."privacy.resistFingerprinting.letterboxing" = false;

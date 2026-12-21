@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.utilities =
+  flake.aspects.utilities.homeManager =
     { pkgs, ... }:
     {
       programs = {

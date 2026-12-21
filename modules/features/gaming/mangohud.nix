@@ -1,5 +1,6 @@
 {
-  flake.modules.homeManager.mangohud = {
+  flake.aspects.gaming._.mangohud.homeManager = {
+    key = "rika.gaming.mangohud";
     programs.mangohud = {
       enable = true;
       settings = {

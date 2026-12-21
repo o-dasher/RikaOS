@@ -1,6 +1,6 @@
 {
-  flake.modules = {
-    nixos.system-cleanup = {
+  flake.aspects.core._.system-cleanup = {
+    nixos = {
       # Clean /tmp directory on boot
       boot.tmp.cleanOnBoot = true;
 
@@ -19,11 +19,9 @@
       };
     };
 
-    homeManager.system-cleanup = {
-      systemd.user.tmpfiles.rules = [
-        # Recursively clean stale files in ~/.cache older than 16 days
-        "e %h/.cache - - - 16d -"
-      ];
-    };
+    homeManager.systemd.user.tmpfiles.rules = [
+      # Recursively clean stale files in ~/.cache older than 16 days
+      "e %h/.cache - - - 16d -"
+    ];
   };
 }

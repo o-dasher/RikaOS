@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.direnv =
+  flake.aspects.development._.direnv.homeManager =
     { config, lib, ... }:
     {
       programs.direnv = {

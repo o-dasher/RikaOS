@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.virtualization = {
+  flake.aspects.virtualization.nixos = {
     programs.virt-manager.enable = true;
 
     virtualisation = {

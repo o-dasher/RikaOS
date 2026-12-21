@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.bitlocker =
+  flake.aspects.filesystem._.bitlocker.nixos =
     {
       config,
       lib,

@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.hyfetch = {
+  flake.aspects.cli._.hyfetch.homeManager = {
     programs = {
       fastfetch.enable = true;
       hyfetch = {

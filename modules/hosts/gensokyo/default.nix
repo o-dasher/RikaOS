@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config) rika;
-  inherit (rika) modules;
+  inherit (config.flake) aspects;
 in
 {
   rika.hosts.gensokyo = {
@@ -10,35 +10,38 @@ in
     users = [ "thiago" ];
   };
 
-  flake.modules.nixos.host-gensokyo = {
-    imports = [
-      ./_hardware.nix
-      modules.nixos.cloudflare-dns
-      modules.nixos.desktop
-      modules.nixos.laptop
-      modules.nixos.networking
-      modules.nixos.networking-privacy-ipv6
-      modules.nixos.noctalia
-      modules.nixos.openssh
-      modules.nixos.virtualization
+  flake.aspects.hosts._.gensokyo = {
+    includes = with aspects; [
+      desktop
+      desktop._.noctalia
+      hardware._.laptop
+      networking
+      networking._.cloudflare._.dns
+      networking._.openssh
+      networking._.privacy-ipv6
+      virtualization
     ];
 
-    stylix.image = rika.assets + "/Wallpapers/cirnosunset.jpg";
+    nixos = {
+      imports = [ ./_hardware.nix ];
 
-    services = {
-      tailscale.enable = true;
-      tlp.enable = true;
-    };
+      stylix.image = rika.assets + "/Wallpapers/cirnosunset.jpg";
 
-    fileSystems."/mnt/data" = {
-      device = "/dev/disk/by-uuid/749d870c-a88c-4c37-82ea-a9807c24cfea";
-      fsType = "ext4";
-      options = [
-        "noatime"
-        "nofail"
-        "x-systemd.automount"
-        "x-systemd.idle-timeout=60"
-      ];
+      services = {
+        tailscale.enable = true;
+        tlp.enable = true;
+      };
+
+      fileSystems."/mnt/data" = {
+        device = "/dev/disk/by-uuid/749d870c-a88c-4c37-82ea-a9807c24cfea";
+        fsType = "ext4";
+        options = [
+          "noatime"
+          "nofail"
+          "x-systemd.automount"
+          "x-systemd.idle-timeout=60"
+        ];
+      };
     };
   };
 }

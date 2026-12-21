@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.nemo =
+  flake.aspects.utilities._.nemo.homeManager =
     { pkgs, ... }:
     {
       home.packages = with pkgs; [

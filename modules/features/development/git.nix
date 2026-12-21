@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.git =
+  flake.aspects.development._.git.homeManager =
     {
       lib,
       osConfig ? null,

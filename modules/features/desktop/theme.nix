@@ -1,6 +1,55 @@
-{ config, inputs, ... }:
+{ inputs, ... }:
 let
-  inherit (config.rika) modules;
+  sharedTheme =
+    { pkgs, ... }:
+    {
+      stylix = {
+        enable = true;
+        autoEnable = false;
+        # TODO: Stylix master lags nixpkgs' 27.05 release bump - revisit and remove on next flake-update.
+        enableReleaseChecks = false;
+        polarity = "dark";
+        base16Scheme = "${pkgs.base16-schemes}/share/themes/rose-pine.yaml";
+
+        cursor = {
+          name = "BreezeX-RosePine-Linux";
+          package = pkgs.rose-pine-cursor;
+          size = 16;
+        };
+
+        icons = {
+          package = pkgs.whitesur-icon-theme;
+          dark = "WhiteSur-dark";
+          light = "WhiteSur-light";
+        };
+
+        opacity = {
+          popups = 0.90;
+          terminal = 0.9;
+          desktop = 0.6;
+        };
+
+        fonts = {
+          monospace = {
+            package = pkgs.nerd-fonts.jetbrains-mono;
+            name = "JetBrainsMono Nerd Font";
+          };
+          sansSerif = {
+            package = pkgs.noto-fonts;
+            name = "Noto Sans";
+          };
+          serif = {
+            package = pkgs.noto-fonts;
+            name = "Noto Serif";
+          };
+          sizes = {
+            desktop = 9;
+            applications = 12;
+            popups = 12;
+          };
+        };
+      };
+    };
 in
 {
   flake-file.inputs.stylix = {
@@ -12,64 +61,13 @@ in
     };
   };
 
-  flake.modules = {
-    generic.theme =
-      { pkgs, ... }:
-      {
-        stylix = {
-          enable = true;
-          autoEnable = false;
-          # TODO: Stylix master lags nixpkgs' 27.05 release bump - revisit and remove on next flake-update.
-          enableReleaseChecks = false;
-          polarity = "dark";
-          base16Scheme = "${pkgs.base16-schemes}/share/themes/rose-pine.yaml";
-
-          cursor = {
-            name = "BreezeX-RosePine-Linux";
-            package = pkgs.rose-pine-cursor;
-            size = 16;
-          };
-
-          icons = {
-            package = pkgs.whitesur-icon-theme;
-            dark = "WhiteSur-dark";
-            light = "WhiteSur-light";
-          };
-
-          opacity = {
-            popups = 0.90;
-            terminal = 0.9;
-            desktop = 0.6;
-          };
-
-          fonts = {
-            monospace = {
-              package = pkgs.nerd-fonts.jetbrains-mono;
-              name = "JetBrainsMono Nerd Font";
-            };
-            sansSerif = {
-              package = pkgs.noto-fonts;
-              name = "Noto Sans";
-            };
-            serif = {
-              package = pkgs.noto-fonts;
-              name = "Noto Serif";
-            };
-            sizes = {
-              desktop = 9;
-              applications = 12;
-              popups = 12;
-            };
-          };
-        };
-      };
-
-    nixos.theme =
+  flake.aspects.desktop._.theme = {
+    nixos =
       { lib, ... }:
       {
         imports = [
           inputs.stylix.nixosModules.stylix
-          modules.generic.theme
+          sharedTheme
         ];
 
         stylix.targets =
@@ -90,10 +88,10 @@ in
             });
       };
 
-    homeManager.theme =
+    homeManager =
       { config, lib, ... }:
       {
-        imports = [ modules.generic.theme ];
+        imports = [ sharedTheme ];
 
         gtk.colorScheme = config.stylix.polarity;
 

@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.steam-library =
+  flake.aspects.filesystem._.steam-library.nixos =
     { config, lib, ... }:
     let
       cfg = config.rika.steamLibrary;

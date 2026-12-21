@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.trash =
+  flake.aspects.utilities._.trash.homeManager =
     { pkgs, ... }:
     {
       home = {

@@ -6,7 +6,7 @@
 }:
 let
   inherit (config) rika;
-  inherit (rika) modules;
+  inherit (config.flake) aspects;
 
   specialArgs = { inherit inputs; };
 
@@ -17,8 +17,8 @@ let
       ...
     }:
     [
-      modules.homeManager.base
-      modules.homeManager."user-${username}"
+      (aspects.core.resolve { class = "homeManager"; })
+      (aspects.users._.${username}.resolve { class = "homeManager"; })
       {
         home = {
           homeDirectory = "/home/${username}";
@@ -36,8 +36,8 @@ let
       ...
     }:
     [
-      modules.nixos.base
-      modules.nixos."host-${hostName}"
+      (aspects.core.resolve { class = "nixos"; })
+      (aspects.hosts._.${hostName}.resolve { class = "nixos"; })
       inputs.home-manager.nixosModules.home-manager
       {
         nixpkgs = {
@@ -62,7 +62,7 @@ let
         };
       }
     ]
-    ++ map (username: modules.nixos."user-${username}") users;
+    ++ map (username: aspects.users._.${username}.nixos) users;
 in
 {
   options.rika = {

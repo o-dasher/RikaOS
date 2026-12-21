@@ -1,53 +1,51 @@
 { config, inputs, ... }:
 let
   inherit (config) rika;
-  inherit (rika) modules;
+  inherit (config.flake) aspects;
 in
 {
-  flake.modules = {
-    nixos.user-rika = {
-      users.users.rika = {
-        isNormalUser = true;
-        extraGroups = [
-          "wheel"
-          "adbusers"
-          "transmission"
-          "podman"
-          "networkmanager"
-          "video"
-          "dialout"
-          "input"
-          "render"
-          "libvirtd"
-          "gamemode"
-          "pipewire"
-        ];
-      };
+  flake.aspects.users._.rika = {
+    includes = with aspects; [
+      browser
+      desktop._.umbriel
+      development
+      editors._.jetbrains._.android-studio
+      editors._.jetbrains._.clion
+      editors._.jetbrains._.datagrip
+      editors._.jetbrains._.rider
+      editors._.zed
+      gaming
+      gaming._.minecraft
+      multimedia
+      services._.openrgb
+      social
+      utilities
+      utilities._.nemo
+      utilities._.study
+      utilities._.trash
+    ];
+
+    nixos.users.users.rika = {
+      isNormalUser = true;
+      extraGroups = [
+        "wheel"
+        "adbusers"
+        "transmission"
+        "podman"
+        "networkmanager"
+        "video"
+        "dialout"
+        "input"
+        "render"
+        "libvirtd"
+        "gamemode"
+        "pipewire"
+      ];
     };
 
-    homeManager.user-rika =
+    homeManager =
       { pkgs, ... }:
       {
-        imports = [
-          modules.homeManager.android-studio
-          modules.homeManager.browser
-          modules.homeManager.clion
-          modules.homeManager.datagrip
-          modules.homeManager.development
-          modules.homeManager.gaming
-          modules.homeManager.minecraft
-          modules.homeManager.multimedia
-          modules.homeManager.nemo
-          modules.homeManager.openrgb
-          modules.homeManager.rider
-          modules.homeManager.social
-          modules.homeManager.study
-          modules.homeManager.trash
-          modules.homeManager.umbriel
-          modules.homeManager.utilities
-          modules.homeManager.zed
-        ];
-
         stylix.image = rika.assets + "/Wallpapers/luckystar.png";
         programs.imv.enable = true;
 

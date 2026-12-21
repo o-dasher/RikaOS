@@ -1,29 +1,36 @@
 { config, ... }:
 let
-  inherit (config.rika) modules;
+  inherit (config.flake) aspects;
 in
 {
-  flake.modules.nixos = {
-    networking.networking.networkmanager.enable = true;
-
-    networking-privacy-ipv6 = {
-      imports = [ modules.nixos.networking ];
-
-      networking.networkmanager.settings.connection = {
-        "ipv6.ip6-privacy" = 2;
-        "ipv6.addr-gen-mode" = 1;
-      };
+  flake.aspects.networking = {
+    nixos = {
+      key = "rika.networking";
+      networking.networkmanager.enable = true;
     };
 
-    networking-vpn =
-      { pkgs, ... }:
-      {
-        imports = [ modules.nixos.networking ];
+    _ = {
+      privacy-ipv6 = {
+        includes = [ aspects.networking ];
 
-        networking.networkmanager.plugins = with pkgs; [
-          networkmanager-openvpn
-          networkmanager-openconnect
-        ];
+        nixos.networking.networkmanager.settings.connection = {
+          "ipv6.ip6-privacy" = 2;
+          "ipv6.addr-gen-mode" = 1;
+        };
       };
+
+      vpn = {
+        includes = [ aspects.networking ];
+
+        nixos =
+          { pkgs, ... }:
+          {
+            networking.networkmanager.plugins = with pkgs; [
+              networkmanager-openvpn
+              networkmanager-openconnect
+            ];
+          };
+      };
+    };
   };
 }

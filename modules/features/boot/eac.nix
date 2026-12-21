@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.nixos.eac =
+  flake.aspects.boot._.eac.nixos =
     {
       config,
       lib,

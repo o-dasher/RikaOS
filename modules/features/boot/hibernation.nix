@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.hibernation = {
+  flake.aspects.boot._.hibernation.nixos = {
     # Reason: Restoring stale ACPI NVS memory clobbers UEFI memory on AM5 during S3 sleep.
     # Fix: Skips restoring NVS memory so clean firmware tables are preserved.
     boot.kernelParams = [ "acpi_sleep=nonvs" ];

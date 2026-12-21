@@ -3,8 +3,8 @@ let
   inherit (config) rika;
 in
 {
-  flake.modules = {
-    nixos.openrgb =
+  flake.aspects.services._.openrgb = {
+    nixos =
       { config, pkgs, ... }:
       let
         profileName = config.services.hardware.openrgb.startupProfile;
@@ -23,7 +23,7 @@ in
         ];
       };
 
-    homeManager.openrgb =
+    homeManager =
       {
         config,
         lib,

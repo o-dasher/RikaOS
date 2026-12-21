@@ -1,10 +1,11 @@
 { config, ... }:
 let
-  inherit (config.rika) modules;
+  inherit (config.flake) aspects;
 in
 {
-  flake.modules.nixos = {
-    limine = {
+  flake.aspects.boot._.limine = {
+    nixos = {
+      key = "rika.boot.limine";
       boot.loader = {
         efi.canTouchEfiVariables = true;
         grub.enable = false;
@@ -16,23 +17,33 @@ in
       };
     };
 
-    limine-secure =
-      { pkgs, ... }:
-      {
-        imports = [ modules.nixos.limine ];
-
-        environment.systemPackages = [ pkgs.sbctl ];
-        boot.loader.limine.secureBoot.enable = true;
+    _ = {
+      secure = {
+        includes = [ aspects.boot._.limine ];
+        nixos = {
+          key = "rika.boot.limine.secure";
+          imports = [
+            (
+              { pkgs, ... }:
+              {
+                environment.systemPackages = [ pkgs.sbctl ];
+                boot.loader.limine.secureBoot.enable = true;
+              }
+            )
+          ];
+        };
       };
 
-    # Reference for auto unlocking encrypted drive: https://discourse.nixos.org/t/full-disk-encryption-tpm2/29454
-    limine-tpm2 = {
-      imports = [ modules.nixos.limine-secure ];
-
-      boot.initrd.systemd.tpm2.enable = true;
-      security.tpm2 = {
-        enable = true;
-        tctiEnvironment.enable = true;
+      # Reference for auto unlocking encrypted drive: https://discourse.nixos.org/t/full-disk-encryption-tpm2/29454
+      tpm2 = {
+        includes = [ aspects.boot._.limine._.secure ];
+        nixos = {
+          boot.initrd.systemd.tpm2.enable = true;
+          security.tpm2 = {
+            enable = true;
+            tctiEnvironment.enable = true;
+          };
+        };
       };
     };
   };
