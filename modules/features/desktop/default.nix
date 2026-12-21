@@ -30,5 +30,7 @@ in
         printing.enable = true;
       };
     };
+
+    homeManager.fonts.fontconfig.enable = true;
   };
 }

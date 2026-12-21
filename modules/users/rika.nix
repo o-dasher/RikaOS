@@ -7,6 +7,7 @@ in
   flake.aspects.users._.rika = {
     includes = with aspects; [
       browser
+      desktop
       desktop._.umbriel
       development
       editors._.jetbrains._.android-studio

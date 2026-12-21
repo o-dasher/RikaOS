@@ -33,7 +33,5 @@ in
           };
         };
       };
-
-    homeManager.fonts.fontconfig.enable = true;
   };
 }
