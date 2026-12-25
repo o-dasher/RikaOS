@@ -7,12 +7,7 @@ in
     includes = [ aspects.gaming ];
 
     nixos =
-      {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
+      { lib, pkgs, ... }:
       {
         programs.gamemode = {
           enable = true;
@@ -29,19 +24,17 @@ in
             custom =
               let
                 noctalia = lib.getExe pkgs.noctalia;
-                lact = lib.getExe (config.services.lact.package or pkgs.lact);
                 mkScript =
-                  name: dndState: profile:
+                  name: dndState:
                   lib.getExe (
                     pkgs.writeShellScriptBin "gamemode-${name}" ''
                       ${noctalia} msg notification-dnd-set ${dndState} || true
-                      ${lib.optionalString config.services.lact.enable "${lact} cli profile set \"${profile}\" || true"}
                     ''
                   );
               in
               {
-                start = mkScript "start" "on" "Gaming";
-                end = mkScript "end" "off" "Default";
+                start = mkScript "start" "on";
+                end = mkScript "end" "off";
               };
           };
         };
