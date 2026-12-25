@@ -46,7 +46,7 @@
               fan_control_enabled: true
               power_cap: 200.0
               performance_level: manual
-              voltage_offset: -60
+              voltage_offset: -40
               power_profile_mode_index: 0
               fan_control_settings:
                 ${builtins.replaceStrings [ "\n" ] [ "\n      " ] fanSettings}
@@ -57,8 +57,8 @@
                   fan_control_enabled: true
                   power_cap: 200.0
                   performance_level: manual
-                  voltage_offset: -60
-                  power_profile_mode_index: 1
+                  voltage_offset: -40
+                  power_profile_mode_index: 0
                   fan_control_settings:
                     ${builtins.replaceStrings [ "\n" ] [ "\n          " ] fanSettings}
               rule:
