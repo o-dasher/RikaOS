@@ -87,6 +87,7 @@ in
 
             # gaming
             inputs.nix-gaming.packages.${stdenv.hostPlatform.system}.osu-lazer-bin
+            hydralauncher
             shadps4-qtlauncher
             liborbispkg-pkgtool
           ];
