@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config) rika;
+in
 {
   flake.aspects.desktop._.noctalia.nixos =
     { config, lib, ... }:
@@ -51,7 +55,7 @@
             font_family = config.stylix.fonts.sansSerif.name;
 
             wallpaper = {
-              path = "${config.stylix.image}";
+              path = "${rika.assets + "/Wallpapers/damn.png"}";
               fill_mode = "crop";
             };
 
