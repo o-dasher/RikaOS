@@ -20,6 +20,26 @@
         "type": "github"
       }
     },
+    "artcraft": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797855430,
+        "narHash": "sha256-r33UUCe4DxpBrrFwFYidkO192IoEoDFATIN3OyZ/4TY=",
+        "owner": "ipeglin",
+        "repo": "artcraft-nix",
+        "rev": "e6503f31dec5b7689e58d5c9fc1311bc857f6373",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipeglin",
+        "repo": "artcraft-nix",
+        "type": "github"
+      }
+    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -490,6 +510,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "artcraft": "artcraft",
         "flake-aspects": "flake-aspects",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",

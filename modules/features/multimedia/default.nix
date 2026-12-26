@@ -1,4 +1,10 @@
+{ inputs, ... }:
 {
+  flake-file.inputs.artcraft = {
+    url = "github:ipeglin/artcraft-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   flake.aspects.multimedia.homeManager = {
     key = "rika.multimedia";
     imports = [
@@ -25,6 +31,7 @@
 
             # Drawing
             krita
+            inputs.artcraft.packages.${stdenv.hostPlatform.system}.photocraft
           ];
         }
       )
