@@ -107,7 +107,6 @@ in
                 "ghostty"
                 "gtk"
                 "lazygit"
-                "mangohud"
                 "mpv"
                 "noctalia"
                 "qt"
