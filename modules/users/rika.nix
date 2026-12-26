@@ -36,6 +36,9 @@ in
 
       multimedia._.melba
 
+      productivity._.artcraft
+      productivity._.study
+
       services._.gnome-keyring
       services._.openrgb
 
@@ -47,7 +50,6 @@ in
       social._.zapfast
 
       utilities._.nemo
-      utilities._.study
       utilities._.trash
     ];
 

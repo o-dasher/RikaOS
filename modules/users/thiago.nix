@@ -25,10 +25,11 @@ in
       editors._.neovim._.neovide
       editors._.zed
 
+      productivity._.study
+
       services._.gnome-keyring
 
       utilities._.nemo
-      utilities._.study
       utilities._.trash
     ];
 

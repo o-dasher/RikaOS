@@ -1,10 +1,4 @@
-{ inputs, ... }:
 {
-  flake-file.inputs.artcraft = {
-    url = "github:ipeglin/artcraft-nix";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-
   flake.aspects.multimedia.homeManager = {
     key = "rika.multimedia";
     imports = [
@@ -25,13 +19,6 @@
           home.packages = with pkgs; [
             # Downloading
             transmission-remote-gtk
-
-            # Video
-            kdePackages.kdenlive
-
-            # Drawing
-            krita
-            inputs.artcraft.packages.${stdenv.hostPlatform.system}.photocraft
           ];
         }
       )
