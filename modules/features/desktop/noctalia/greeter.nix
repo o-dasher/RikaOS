@@ -40,8 +40,8 @@
             enabled = true;
             time_format = "%H:%M";
             date_format = "%A, %d/%m";
-            time_font_size = 72;
-            date_font_size = 22;
+            time_font_size = 128;
+            date_font_size = 32;
           };
         }
         // lib.optionalAttrs config.stylix.enable {
