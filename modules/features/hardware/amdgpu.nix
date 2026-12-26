@@ -26,6 +26,7 @@
             fan_control_enabled: true
             power_cap: 200.0
             performance_level: manual
+            max_core_clock: 2600
             voltage_offset: -40
             power_profile_mode_index: 1
             fan_control_settings:
