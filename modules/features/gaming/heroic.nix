@@ -32,7 +32,10 @@ in
 
             xdg = {
               autostart.entries = [ (config.rika.utils.mkAutostartApp { pkg = pkgs.heroic; }) ];
-              configFile."heroic/tools/proton/GE-Proton".source = pkgs.proton-ge-bin.steamcompattool;
+              configFile = {
+                "heroic/tools/proton/GE-Proton".source = pkgs.proton-ge-bin.steamcompattool;
+                "heroic/tools/proton/Proton-CachyOS".source = pkgs.proton-cachyos-bin.steamcompattool;
+              };
             };
           }
         )

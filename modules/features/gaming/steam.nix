@@ -13,7 +13,10 @@ in
           enable = true;
           remotePlay.openFirewall = true;
           protontricks.enable = true;
-          extraCompatPackages = [ pkgs.proton-ge-bin ];
+          extraCompatPackages = with pkgs; [
+            proton-cachyos-bin
+            proton-ge-bin
+          ];
           extraPackages = [ pkgs.pulseaudio ];
           gamescopeSession = {
             enable = true;
